@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>正在休息 · 灵魂小憩</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="break.css">
+</head>
+<body class="break-window">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24">
+        <path d="M19.9 4.3c-7.4.2-12 2.9-13.4 8.5-.4 1.7-.3 3.3.2 4.7 4.7.5 8.5-1 10.8-4.2 1.6-2.3 2.3-5.5 2.4-9Z" fill="currentColor"/>
+        <path d="M4.5 19.8c2.6-5.2 6.6-8.9 12.2-11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="break-stage">
+    <header class="break-head">
+      <span class="app-icon" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>
+      <span class="break-brand">灵魂小憩</span>
+    </header>
+
+    <section class="break-content">
+      <p class="break-kicker">现在，是休息时间</p>
+      <h1>把目光移开屏幕</h1>
+      <div class="break-ring" id="breakRing" role="timer" aria-label="休息倒计时">
+        <div class="break-ring-inner">
+          <span class="break-time" id="breakTime">--:--</span>
+          <span class="break-ring-label">余下时间</span>
+        </div>
+      </div>
+      <p class="break-tip" id="breakTip">起身走走，看看远处最舒服的方向。</p>
+      <div class="break-actions">
+        <button class="break-btn primary" id="btnFinish" type="button">完成休息</button>
+        <button class="break-btn secondary" id="btnSkip" type="button">跳过本次</button>
+      </div>
+      <p class="break-message" id="feedback" role="status" hidden></p>
+    </section>
+
+    <footer class="break-foot">慢一点，没关系。</footer>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="break.js"></script>
+</body>
+</html>

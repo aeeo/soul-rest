@@ -1,0 +1,76 @@
+# 编译产物
+.build/
+.swiftpm/
+build/
+dist/
+out/
+target/
+*.obj
+*.o
+*.a
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.so
+*.dylib
+
+# 依赖
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# 密钥和本地配置 —— 永远不要提交
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*_token
+*-token
+.gh-token
+secrets.json
+# 工作台的随面板启动配置：本机状态，不入库（见 mcp/autostart.mjs）
+workbench.local.json
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.cursor/
+*.swp
+
+# 说明：.mcp.json（Claude Code）用相对路径，跨机器有效，所以提交。
+# 其余客户端的 MCP 配置由 .agents/skills/bootstrap 在本机生成，含本机路径，
+# 提交会互相覆盖，因此上面忽略 .vscode/ 与 .cursor/。
+
+# 本机签名材料（npm run sign:setup 默认写在 ~/.config/soul-signing）
+# 这里防的是 --keychain 手滑指进仓库；私钥与口令文件都不该进版本库。
+*.keychain-db
+*.keychain
+*.p12
+soul-signing/
+
+# 日志与缓存
+*.log
+.cache/
+*.tmp
+.ai.json
+
+# 临时验证项目
+# 需要验「新增一个项目能不能被自动发现」时，在 .probe/ 下建，用完删掉。
+# 用点开头 + 忽略：env/setup/server 的目录扫描本来就跳过点开头的目录，
+# 一个约定同时解决「不被当成项目」和「不会被误提交」。
+/.probe/
+
+
+# --- 项目自身规则 ---
+
+# Tauri 构建时自动生成的权限 schema，不纳入源码。
+windows/gen/

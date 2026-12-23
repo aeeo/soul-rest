@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灵魂小憩 · 提醒</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="notice.css">
+</head>
+<body class="notice-window">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24">
+        <path d="M19.9 4.3c-7.4.2-12 2.9-13.4 8.5-.4 1.7-.3 3.3.2 4.7 4.7.5 8.5-1 10.8-4.2 1.6-2.3 2.3-5.5 2.4-9Z" fill="currentColor"/>
+        <path d="M4.5 19.8c2.6-5.2 6.6-8.9 12.2-11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <article class="notice-card" id="card">
+    <section id="dueView">
+      <header class="notice-head">
+        <span class="app-icon small" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>
+        <span class="notice-brand">灵魂小憩 · 该休息了</span>
+        <button class="icon-button notice-close" id="btnDismiss" type="button" aria-label="关闭提醒" title="关闭">
+          <svg aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <h1 class="notice-title">这一轮专注结束了</h1>
+      <p class="notice-body">起身走走，看看远处。把目光从屏幕上移开一会儿。</p>
+      <div class="notice-actions">
+        <button class="btn primary" id="btnStart" type="button">休息 5 分钟</button>
+        <button class="btn secondary" id="btnSnooze" type="button">稍后 5 分钟</button>
+      </div>
+    </section>
+
+    <section id="restView" hidden>
+      <header class="notice-head">
+        <span class="app-icon small" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>
+        <span class="notice-brand">灵魂小憩 · 正在休息</span>
+      </header>
+      <div class="rest-main">
+        <span class="rest-time" id="restTime">--:--</span>
+        <span class="rest-hint">起身走走，看看远处</span>
+      </div>
+      <div class="rest-track" aria-hidden="true"><i id="restProgress"></i></div>
+      <div class="notice-actions">
+        <button class="btn primary" id="btnFinish" type="button">完成休息</button>
+        <button class="btn secondary" id="btnSkip" type="button">跳过本次</button>
+      </div>
+    </section>
+
+    <div class="notice-feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+  </article>
+
+  <script src="common.js"></script>
+  <script src="notice.js"></script>
+</body>
+</html>

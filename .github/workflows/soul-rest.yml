@@ -1,0 +1,75 @@
+# [open-source-migrate.mjs 自动迁移] 已从 soul-space 的 monorepo workflow 适配到独立仓库，
+# 请在合并前检查一遍 working-directory / 产物路径是否仍然正确。
+name: soul-rest
+
+on:
+  push:
+      pull_request:
+      workflow_dispatch:
+
+jobs:
+  macos:
+    name: macOS Swift
+    # GitHub 的 macOS arm64 托管 runner 当前容量受限，排队 15 分钟后仍未分配会被取消。
+    # 本 job 只做单架构编译/测试，先用可用的 Intel 镜像验证 Swift、.app 与验收。
+    # macos-15-intel 是临时镜像：2027-08-02 起弃用、2027-11-29 退役；届时 macos-latest
+    # 的 OS/Xcode 也会变化，arm64 容量恢复后需重新评估切回。
+    # Apple Silicon 在本机用 UNIVERSAL=1 构建。
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Toolchain versions
+        run: swift --version && rustc --version && node --version
+      - name: Swift tests
+        run: swift test
+      - name: Build SoulRest.app
+        run: ./scripts/build-app.sh
+      - name: Development MCP bridge
+        run: node mcp/dev-bridge.mjs --list
+      - name: Acceptance
+        run: node accept.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soul-rest-macos
+          path: |
+            build/SoulRest.app
+            build/acceptance.json
+
+  windows:
+    name: Windows Tauri 2 + Rust
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Toolchain versions
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          node --version
+      - name: Rust tests
+        run: cargo test --locked --manifest-path windows/Cargo.toml
+      - name: MCP helper tests
+        run: cargo test --locked --manifest-path mcp/Cargo.toml
+      - name: Package Windows x64 portable zip
+        run: node scripts/package-windows.mjs
+      - name: Development MCP bridge
+        run: node mcp/dev-bridge.mjs --list
+      - name: Acceptance
+        run: node accept.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soul-rest-windows
+          path: |
+            dist
+            build/windows-x64
+            build/acceptance.json

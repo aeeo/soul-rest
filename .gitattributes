@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd 解析会出错
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# git hook 必须 LF，否则 macOS/Linux 上 sh 会报 $'\r': command not found
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# 二进制文件不要做换行转换
+*.exe binary
+*.dll binary
+*.lib binary
+*.png binary
+*.jpg binary
+*.ico binary

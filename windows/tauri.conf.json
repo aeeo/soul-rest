@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SoulRest",
+  "version": "0.1.0",
+  "identifier": "space.soul.rest",
+  "build": {
+    "frontendDist": "web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": [],
+    "icon": ["icons/icon.ico"],
+    "shortDescription": "根据键鼠活动与视频播放状态提醒休息",
+    "longDescription": "灵魂小憩在系统托盘安静运行，根据键鼠活动与视频播放状态计时，按用户设定的间隔提醒休息；不记录按键内容、鼠标轨迹、视频标题或网址。"
+  }
+}

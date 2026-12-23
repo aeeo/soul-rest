@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灵魂小憩 soul-rest · 完整界面草稿 v1</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #24271f;
+      background:
+        radial-gradient(1200px 600px at 82% -10%, rgba(255, 255, 255, .72), transparent 62%),
+        #eae7e0;
+      font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, [role="switch"]:focus-visible { outline: 2px solid #4e6f48; outline-offset: 2px; }
+    .proto { max-width: 1520px; margin: 0 auto; min-height: 100vh; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) 362px; gap: 20px; align-items: start; }
+    .stage { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .stage-note { margin: 0; padding: 0 2px; color: #777b70; font-size: 11.5px; line-height: 1.5; }
+
+    /* ---------- 桌面与主题 ---------- */
+    .desk {
+      position: relative;
+      height: calc(100vh - 72px);
+      min-height: 640px;
+      max-height: 940px;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 20px;
+      background: var(--wall-a);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 30px 80px rgba(40, 35, 25, .22), 0 3px 12px rgba(40, 35, 25, .08);
+      transition: background .25s ease;
+    }
+    .desk[data-platform="mac"] {
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --radius-panel: 14px;
+      --radius-control: 10px;
+    }
+    .desk[data-platform="win"] {
+      --font-ui: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      --radius-panel: 8px;
+      --radius-control: 6px;
+    }
+    .desk[data-theme="light"] {
+      color-scheme: light;
+      --text: #242820;
+      --text-2: #6b7166;
+      --text-3: #969c91;
+      --surface: rgba(250, 249, 245, .86);
+      --surface-solid: #faf9f5;
+      --surface-inset: rgba(60, 70, 55, .045);
+      --line: rgba(36, 40, 32, .10);
+      --line-strong: rgba(36, 40, 32, .18);
+      --accent: #5f7d58;
+      --accent-strong: #4b6745;
+      --accent-contrast: #ffffff;
+      --accent-soft: #e7eee0;
+      --accent-softer: #f1f5eb;
+      --video: #3c7373;
+      --video-soft: #e3eeee;
+      --attention: #a86632;
+      --attention-soft: #f6e8d9;
+      --hover: rgba(36, 40, 32, .055);
+      --active-bg: rgba(95, 125, 88, .13);
+      --input-bg: rgba(255, 255, 255, .55);
+      --glass-border: rgba(255, 255, 255, .52);
+      --shadow: 0 24px 70px rgba(25, 30, 20, .24), 0 2px 10px rgba(25, 30, 20, .08);
+      --window-line: rgba(36, 40, 32, .08);
+      --ring-track: rgba(36, 40, 32, .08);
+      --scroll-thumb: rgba(36, 40, 32, .20);
+      --wall-a: #dbe4d5;
+      --wall-b: #c8d7d7;
+      --wall-c: #eadfce;
+      --menubar-bg: rgba(249, 248, 244, .58);
+      --menubar-text: #20251e;
+      --menubar-hover: rgba(36, 40, 32, .08);
+      --taskbar-bg: rgba(247, 247, 244, .84);
+    }
+    .desk[data-theme="dark"] {
+      color-scheme: dark;
+      --text: #edf0e8;
+      --text-2: #a9b0a4;
+      --text-3: #7c857a;
+      --surface: rgba(27, 32, 28, .86);
+      --surface-solid: #1b201c;
+      --surface-inset: rgba(255, 255, 255, .04);
+      --line: rgba(255, 255, 255, .09);
+      --line-strong: rgba(255, 255, 255, .18);
+      --accent: #93b486;
+      --accent-strong: #abcba0;
+      --accent-contrast: #142013;
+      --accent-soft: rgba(147, 180, 134, .16);
+      --accent-softer: rgba(147, 180, 134, .08);
+      --video: #83b8b5;
+      --video-soft: rgba(131, 184, 181, .14);
+      --attention: #d7a16e;
+      --attention-soft: rgba(215, 161, 110, .15);
+      --hover: rgba(255, 255, 255, .07);
+      --active-bg: rgba(147, 180, 134, .14);
+      --input-bg: rgba(255, 255, 255, .05);
+      --glass-border: rgba(255, 255, 255, .10);
+      --shadow: 0 24px 80px rgba(0, 0, 0, .50), 0 2px 12px rgba(0, 0, 0, .30);
+      --window-line: rgba(255, 255, 255, .08);
+      --ring-track: rgba(255, 255, 255, .10);
+      --scroll-thumb: rgba(255, 255, 255, .20);
+      --wall-a: #131a16;
+      --wall-b: #18252b;
+      --wall-c: #24221d;
+      --menubar-bg: rgba(18, 23, 20, .64);
+      --menubar-text: #eef1e9;
+      --menubar-hover: rgba(255, 255, 255, .10);
+      --taskbar-bg: rgba(22, 27, 24, .84);
+      --surface-elevated: #242a25;
+    }
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(55% 65% at 10% 8%, rgba(118, 148, 113, .62), transparent 62%),
+        radial-gradient(48% 62% at 86% 4%, rgba(126, 155, 167, .52), transparent 62%),
+        radial-gradient(70% 80% at 55% 105%, rgba(229, 211, 188, .70), transparent 64%),
+        linear-gradient(145deg, var(--wall-a), var(--wall-b) 52%, var(--wall-c));
+    }
+    .desk[data-theme="dark"] .wallpaper {
+      background:
+        radial-gradient(55% 65% at 12% 0%, rgba(84, 116, 79, .36), transparent 60%),
+        radial-gradient(48% 62% at 88% 8%, rgba(60, 91, 101, .36), transparent 62%),
+        radial-gradient(70% 80% at 55% 108%, rgba(103, 82, 58, .28), transparent 64%),
+        linear-gradient(148deg, var(--wall-a), var(--wall-b) 52%, var(--wall-c));
+    }
+
+    /* ---------- macOS 菜单栏 ---------- */
+    .mac-menubar {
+      position: absolute;
+      z-index: 12;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      color: var(--menubar-text);
+      background: var(--menubar-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, .16);
+      -webkit-backdrop-filter: blur(24px) saturate(1.25);
+      backdrop-filter: blur(24px) saturate(1.25);
+      font-size: 12px;
+      font-weight: 500;
+      user-select: none;
+    }
+    .desk[data-platform="win"] .mac-menubar { display: none; }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .menubar-apple { display: grid; place-items: center; width: 14px; height: 18px; }
+    .menubar-apple svg { width: 13px; height: 16px; display: block; }
+    .menubar-strong { font-weight: 650; }
+    .menubar-plain { font-weight: 400; }
+    .menubar-right { gap: 11px; }
+    .menubar-status {
+      height: 23px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 7px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: background .15s ease;
+    }
+    .menubar-status:hover, .menubar-status[aria-expanded="true"] { background: var(--menubar-hover); }
+    .menubar-status .status-leaf { width: 13px; height: 13px; flex: none; }
+    .desk[data-state="due"] .menubar-status { color: var(--attention); }
+    .desk[data-state="paused"] .menubar-status { color: var(--text-2); }
+    .menubar-icon { display: grid; place-items: center; width: 16px; height: 18px; opacity: .9; }
+    .menubar-icon svg { width: 15px; height: 15px; display: block; }
+    .menubar-clock { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Windows 任务栏 ---------- */
+    .win-taskbar {
+      position: absolute;
+      z-index: 12;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--taskbar-bg);
+      border-top: 1px solid var(--window-line);
+      -webkit-backdrop-filter: blur(28px) saturate(1.2);
+      backdrop-filter: blur(28px) saturate(1.2);
+      font-size: 12px;
+      user-select: none;
+    }
+    .desk[data-platform="mac"] .win-taskbar { display: none; }
+    .win-weather { display: flex; align-items: center; gap: 7px; min-width: 144px; color: var(--text-2); font-size: 11.5px; white-space: nowrap; }
+    .win-weather svg { width: 22px; height: 22px; flex: none; }
+    .win-weather b { color: var(--text); font-weight: 600; }
+    .win-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; }
+    .win-start { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 5px; }
+    .win-start:hover { background: var(--hover); }
+    .win-logo { width: 17px; height: 17px; display: block; }
+    .win-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 132px;
+      height: 29px;
+      margin-left: 5px;
+      padding: 0 12px;
+      color: var(--text-2);
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .win-search svg { width: 13px; height: 13px; }
+    .win-pin { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin-left: 2px; border-radius: 5px; }
+    .win-pin:hover { background: var(--hover); }
+    .win-pin.is-open::after { content: ""; position: absolute; bottom: 1px; width: 14px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .win-pin > svg { width: 19px; height: 19px; }
+    .win-pin.edge i { display: block; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(from 210deg at 52% 54%, #1d8bd8, #2eb6b8 45%, #1d67c9 70%, #1d8bd8); box-shadow: inset -3px -2px 0 rgba(9, 53, 102, .16); }
+    .pin-leaf { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--accent-contrast); background: var(--accent); }
+    .pin-leaf svg { width: 14px; height: 14px; }
+    .win-tray { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+    .tray-chevron, .tray-icon { display: grid; place-items: center; width: 27px; height: 30px; color: var(--text-2); }
+    .tray-chevron svg { width: 11px; height: 11px; }
+    .tray-icon svg { width: 14px; height: 14px; }
+    .tray-btn {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 32px;
+      margin: 0 3px;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--accent-strong);
+      cursor: pointer;
+    }
+    .tray-btn:hover, .tray-btn[aria-expanded="true"] { background: var(--hover); }
+    .tray-btn[aria-expanded="true"]::after { content: ""; position: absolute; bottom: 3px; width: 12px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .desk[data-platform="win"] .tray-btn { position: relative; }
+    .tray-btn.has-attention { color: var(--attention); }
+    .tray-btn.has-attention .tray-leaf { animation: gentle-pulse 1.9s ease-in-out infinite; }
+    .tray-leaf { width: 15px; height: 15px; display: block; }
+    .win-clock { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; margin-left: 6px; padding-right: 4px; font-size: 10.5px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .win-clock b { font-weight: 500; }
+
+    /* ---------- 浮窗 ---------- */
+    .popover {
+      position: absolute;
+      z-index: 20;
+      width: 356px;
+      max-height: min(700px, calc(100% - 88px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(30px) saturate(1.25);
+      backdrop-filter: blur(30px) saturate(1.25);
+    }
+    .desk[data-platform="mac"] .popover { top: 42px; right: 16px; }
+    .desk[data-platform="win"] .popover {
+      right: 14px;
+      bottom: 58px;
+      width: 368px;
+      max-height: min(700px, calc(100% - 78px));
+      border-radius: 8px;
+    }
+    .popover:not([hidden]) { animation: panel-in .18s ease-out; }
+    .panel-view { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    #viewMain { flex: 1; padding: 15px 15px 13px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .app-icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      color: var(--accent-contrast);
+      background: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+    }
+    .app-icon svg { width: 60%; height: 60%; display: block; }
+    .brand-copy { min-width: 0; }
+    .brand-name { display: block; font-family: var(--font-display); font-weight: 650; font-size: 15px; letter-spacing: -.01em; line-height: 1.2; }
+    .status-line { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: var(--text-2); font-size: 11.5px; line-height: 1.2; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); flex: none; }
+    .status-dot.tone-video { background: var(--video); box-shadow: 0 0 0 3px var(--video-soft); }
+    .status-dot.tone-due { background: var(--attention); box-shadow: 0 0 0 3px var(--attention-soft); }
+    .status-dot.tone-idle { background: var(--text-3); box-shadow: 0 0 0 3px var(--surface-inset); }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: var(--text-2);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .icon-button:hover { color: var(--text); background: var(--hover); }
+    .icon-button svg { width: 17px; height: 17px; }
+
+    .timer { padding: 0 1px 15px; }
+    .timer-label { color: var(--text-2); font-size: 11.5px; font-weight: 500; }
+    .timer-time { margin: 3px 0 11px; font-family: var(--font-display); font-size: 44px; font-weight: 650; line-height: 1.03; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .desk[data-state="due"] .timer-time { color: var(--attention); }
+    .desk[data-state="idle"] .timer-time, .desk[data-state="paused"] .timer-time { color: var(--text-2); }
+    .timer-track { height: 5px; overflow: hidden; border-radius: 99px; background: var(--ring-track); }
+    .timer-track i { display: block; height: 100%; width: 0%; border-radius: inherit; background: var(--accent); transition: width .45s ease; }
+    .desk[data-state="due"] .timer-track i { background: var(--attention); }
+    .desk[data-state="idle"] .timer-track i, .desk[data-state="paused"] .timer-track i { background: var(--text-3); opacity: .55; }
+    .timer-meta { display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px; color: var(--text-2); font-size: 11.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+    .timer-meta span:last-child { color: var(--text-3); text-align: right; }
+
+    .signals { display: flex; flex-direction: column; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .signal { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 0; }
+    .signal + .signal { border-top: 1px solid var(--line); }
+    .sig-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; color: var(--accent-strong); background: var(--accent-soft); }
+    .sig-icon svg { width: 15px; height: 15px; display: block; }
+    .sig-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+    .sig-copy b { font-size: 12.5px; font-weight: 600; letter-spacing: .005em; }
+    .sig-text { overflow: hidden; color: var(--text-2); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .sig-state { flex: none; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%; background: var(--accent); opacity: .85; }
+    .signal.is-stale .sig-icon { color: var(--text-3); background: var(--surface-inset); }
+    .signal.is-stale .sig-state { background: var(--text-3); }
+    .signal.is-stale .sig-copy b { color: var(--text-2); }
+    .signal.is-video .sig-icon { color: var(--video); background: var(--video-soft); }
+    .signal.is-video .sig-state { background: var(--video); animation: gentle-pulse 1.9s ease-in-out infinite; }
+    .signal.is-video .sig-text { color: var(--video); font-weight: 500; }
+    .signal.is-off .sig-icon, .signal.is-muted .sig-icon { color: var(--text-3); background: var(--surface-inset); }
+    .signal.is-off .sig-state, .signal.is-muted .sig-state { background: transparent; border: 1px solid var(--text-3); opacity: .55; }
+    .signal.is-off .sig-copy b, .signal.is-muted .sig-copy b { color: var(--text-2); }
+    .signal.is-muted { opacity: .72; }
+    .signal-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 0 9px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 11.5px; line-height: 1.35; }
+    .signal-note::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--video); }
+    .signal-note[data-tone="muted"]::before { background: var(--text-3); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .005em;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .12s ease, box-shadow .16s ease;
+    }
+    .btn:active { transform: scale(.985); }
+    .btn.primary { color: var(--accent-contrast); background: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .btn.primary:hover { background: var(--accent-strong); }
+    .btn.secondary { color: var(--text); background: var(--input-bg); border-color: var(--line); }
+    .btn.secondary:hover { background: var(--hover); border-color: var(--line-strong); }
+    .panel-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .panel-actions .btn.primary { flex: 1.15; }
+    .panel-actions .btn.secondary { flex: .9; }
+    .panel-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .panel-footer b { color: var(--text); font-weight: 600; }
+
+    /* ---------- 设置 ---------- */
+    .settings-view { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+    .settings-head { display: flex; align-items: center; gap: 8px; flex: none; padding: 11px 13px 8px; }
+    .settings-head h2 { flex: 1; margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 650; letter-spacing: .01em; }
+    .save-note { color: var(--text-3); font-size: 10.5px; }
+    .settings-scroll { min-height: 0; overflow-y: auto; padding: 2px 13px 14px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    .section-label { margin: 14px 2px 6px; color: var(--text-2); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+    .settings-card { overflow: hidden; background: var(--surface-inset); border: 1px solid var(--line); border-radius: 10px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 10px 11px; }
+    .setting-row + .setting-row { border-top: 1px solid var(--line); }
+    .setting-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
+    .setting-copy b { font-size: 12.5px; font-weight: 600; }
+    .setting-copy span { color: var(--text-2); font-size: 11px; }
+    .stepper { display: flex; align-items: center; flex: none; height: 28px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--line); border-radius: 8px; }
+    .step-btn { display: grid; place-items: center; width: 26px; height: 100%; padding: 0; color: var(--text-2); background: transparent; border: 0; font-size: 16px; line-height: 1; cursor: pointer; }
+    .step-btn:hover { color: var(--text); background: var(--hover); }
+    .step-btn:active { background: var(--active-bg); }
+    .step-value { min-width: 64px; padding: 0 2px; color: var(--text); font-size: 11.5px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+    .switch {
+      position: relative;
+      flex: none;
+      width: 38px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 99px;
+      background: var(--line-strong);
+      cursor: pointer;
+      transition: background .18s ease;
+    }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .18s ease; }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(16px); }
+    .privacy-note { margin: 14px 2px 4px; color: var(--text-3); font-size: 11px; line-height: 1.55; }
+
+    /* ---------- 到点通知 ---------- */
+    .notification {
+      position: absolute;
+      z-index: 25;
+      top: 42px;
+      right: 14px;
+      width: 338px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 12px 14px 12px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(28px) saturate(1.25);
+      backdrop-filter: blur(28px) saturate(1.25);
+      animation: panel-in .22s ease-out;
+    }
+    .desk[data-platform="win"] .notification { top: auto; right: 12px; bottom: 58px; width: 348px; padding: 11px 14px; border-radius: 8px; }
+    .notify-head { display: flex; align-items: center; gap: 7px; min-height: 20px; color: var(--text-2); font-size: 11px; }
+    .notify-app { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .notify-app .app-icon { width: 18px; height: 18px; border-radius: 5px; }
+    .notify-time { color: var(--text-3); }
+    .notify-close { display: grid; place-items: center; width: 22px; height: 22px; margin-left: auto; padding: 0; color: var(--text-3); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+    .notify-close:hover { color: var(--text); background: var(--hover); }
+    .notify-close svg { width: 13px; height: 13px; }
+    .notify-title { margin-top: 2px; font-size: 14px; font-weight: 650; line-height: 1.3; }
+    .notify-text { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+    .notify-actions { display: flex; gap: 6px; margin-top: 7px; }
+    .notification .btn { flex: 1; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; }
+
+    /* ---------- 休息浮层 ---------- */
+    .rest-screen {
+      position: absolute;
+      z-index: 40;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #f1f3e9;
+      background:
+        radial-gradient(60% 70% at 18% 28%, rgba(92, 124, 83, .52), transparent 60%),
+        radial-gradient(52% 70% at 82% 80%, rgba(70, 105, 114, .42), transparent 60%),
+        linear-gradient(145deg, #15201a 0%, #1d2c24 48%, #131b19 100%);
+      animation: rest-in .32s ease-out;
+    }
+    .rest-screen::before { content: ""; position: absolute; inset: -20%; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(181, 204, 165, .14), transparent 42%); filter: blur(20px); }
+    .rest-screen > * { position: relative; z-index: 1; }
+    .rest-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: none; padding: 20px 24px 0; }
+    .rest-brand { display: flex; align-items: center; gap: 10px; }
+    .rest-screen .app-icon { color: #dde8cf; background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+    .rest-brand b { display: block; color: #f0f3e9; font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: .01em; line-height: 1.2; }
+    .rest-brand span:not(.app-icon) { display: block; margin-top: 3px; color: rgba(233, 240, 225, .55); font-size: 11px; line-height: 1.2; }
+    .rest-brand-note { color: rgba(233, 240, 225, .46); font-size: 11px; letter-spacing: .02em; }
+    .rest-main { display: flex; flex: 1; align-items: center; justify-content: center; gap: clamp(28px, 5vw, 60px); min-height: 0; padding: 18px 48px 28px; }
+    .rest-ring { position: relative; display: grid; place-items: center; flex: none; width: min(236px, 34vh); aspect-ratio: 1; }
+    .rest-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(235, 242, 225, .13); stroke-width: 5; }
+    .ring-value { fill: none; stroke: #cfe0bc; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 552.92; filter: drop-shadow(0 0 10px rgba(190, 214, 166, .22)); transition: stroke-dashoffset .45s linear; }
+    .ring-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+    .ring-copy span { color: rgba(234, 240, 225, .58); font-size: 11px; letter-spacing: .16em; }
+    .ring-copy strong { color: #f3f5ed; font-family: var(--font-display); font-size: clamp(40px, 5vw, 54px); font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .ring-copy small { color: rgba(234, 240, 225, .56); font-size: 11px; }
+    .rest-copy { max-width: 420px; }
+    .rest-kicker { margin: 0 0 10px; color: #bfd1af; font-size: 12px; letter-spacing: .12em; }
+    .rest-copy h2 { margin: 0; color: #f1f4e9; font-family: var(--font-display); font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; }
+    .rest-tip { margin: 14px 0 0; color: rgba(233, 238, 225, .65); font-size: 13px; line-height: 1.55; }
+    .rest-actions { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+    .btn.rest-primary { color: #1b2a1f; background: #dce8cf; border-color: transparent; box-shadow: none; }
+    .btn.rest-primary:hover { background: #e8f2dd; }
+    .btn.rest-secondary { color: #e8eee0; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+    .btn.rest-secondary:hover { background: rgba(255, 255, 255, .13); }
+    .rest-actions .btn { height: 44px; padding: 0 22px; border-radius: 99px; }
+    .rest-foot { display: flex; align-items: center; gap: 8px; flex: none; padding: 0 24px 20px; color: rgba(233, 238, 225, .45); font-size: 11px; line-height: 1.4; }
+    .rest-foot::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: #a7c394; opacity: .75; }
+    .desk[data-platform="win"] .rest-head { padding-top: 18px; }
+
+    /* ---------- 提示 ---------- */
+    .toast {
+      position: absolute;
+      z-index: 60;
+      left: 50%;
+      bottom: 24px;
+      max-width: calc(100% - 24px);
+      overflow: hidden;
+      padding: 8px 14px;
+      color: #f4f6ef;
+      background: rgba(28, 33, 27, .88);
+      border-radius: 99px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+      font-size: 12px;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      animation: toast-in .18s ease-out;
+    }
+    .desk[data-platform="win"] .toast { bottom: 62px; }
+    .toast.is-leaving { opacity: 0; transition: opacity .2s ease; }
+
+    /* ---------- 说明与控制面板 ---------- */
+    .spec {
+      position: sticky;
+      top: 20px;
+      height: calc(100vh - 40px);
+      overflow: auto;
+      padding: 22px;
+      color: #2a2d25;
+      background: rgba(251, 249, 244, .95);
+      border: 1px solid rgba(35, 40, 30, .09);
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(50, 42, 28, .07);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(50, 55, 45, .22) transparent;
+    }
+    .spec-kicker { color: #7d8276; font-size: 10.5px; font-weight: 600; letter-spacing: .13em; }
+    .spec h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -.03em; }
+    .spec h1 small { color: #8a8f84; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 500; letter-spacing: .01em; }
+    .spec-lead { margin: 0 0 12px; color: #5f655b; font-size: 13px; line-height: 1.65; }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .spec-chip { padding: 3px 8px; color: #4c5548; background: #eceee6; border: 1px solid rgba(40, 50, 35, .06); border-radius: 99px; font-size: 10.5px; line-height: 1.45; white-space: nowrap; }
+    .spec-section { margin-top: 17px; }
+    .spec-section h3 { margin: 0 0 8px; color: #5e6458; font-size: 12px; font-weight: 650; letter-spacing: .02em; }
+    .seg { display: flex; gap: 2px; padding: 3px; background: #edeee8; border: 1px solid rgba(35, 40, 30, .08); border-radius: 10px; }
+    .seg button { flex: 1; height: 32px; padding: 0 8px; color: #6a7064; background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 550; cursor: pointer; transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+    .seg button:hover { color: #2c3128; background: rgba(255, 255, 255, .35); }
+    .seg button[aria-pressed="true"] { color: #262b23; background: #fff; box-shadow: 0 1px 3px rgba(30, 35, 25, .12), 0 0 0 1px rgba(30, 35, 25, .05); }
+    .state-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .preview-btn { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; color: #5a6154; background: #f5f3ed; border: 1px solid rgba(35, 40, 30, .08); border-radius: 8px; font-size: 11.5px; text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .preview-btn:hover { background: #f8f6f1; border-color: rgba(35, 40, 30, .15); }
+    .preview-btn[aria-pressed="true"] { color: #2e3b29; background: #e9efe3; border-color: #8aa07d; box-shadow: inset 0 0 0 1px rgba(93, 123, 80, .15); font-weight: 600; }
+    .preview-btn .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #9aa293; }
+    .preview-btn .dot.focus { background: #65845d; }
+    .preview-btn .dot.video { background: #477b7b; }
+    .preview-btn .dot.idle { background: #9aa293; }
+    .preview-btn .dot.due { background: #b3713c; }
+    .preview-btn .dot.rest { background: #4a6f5a; }
+    .open-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .open-btn { height: 34px; padding: 0 10px; color: #3f483b; background: #f5f3ed; border: 1px solid rgba(35, 40, 30, .10); border-radius: 8px; font-size: 12px; font-weight: 550; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+    .open-btn:hover { background: #fff; border-color: rgba(35, 40, 30, .18); }
+    .spec-hint { margin: 8px 0 0; color: #7a8073; font-size: 11px; line-height: 1.55; }
+    .spec-list { margin: 0; padding-left: 18px; color: #5e6558; font-size: 12px; line-height: 1.65; }
+    .spec-list li + li { margin-top: 3px; }
+    .spec-list b { color: #3b4336; font-weight: 650; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.45; }
+    .spec-table th, .spec-table td { padding: 7px 7px; border-bottom: 1px solid rgba(35, 40, 30, .08); text-align: left; vertical-align: top; }
+    .spec-table th { color: #73796c; font-weight: 600; white-space: nowrap; }
+    .spec-table td:first-child { color: #33372f; font-weight: 600; white-space: nowrap; }
+    .spec-privacy { margin: 0; color: #5e6558; font-size: 12px; line-height: 1.65; }
+    .spec-note { margin: 14px 0 0; padding: 9px 10px; color: #7a8073; background: #f2f0e9; border-radius: 8px; font-size: 11px; line-height: 1.55; }
+    .spec-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(35, 40, 30, .08); color: #878c81; font-size: 11px; line-height: 1.55; }
+    .desk button:focus-visible { outline-color: var(--accent); }
+    .rest-screen button:focus-visible { outline-color: #d9e6ca; }
+
+    @keyframes panel-in { from { opacity: 0; transform: translateY(-4px) scale(.992); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes rest-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 5px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes gentle-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
+    @media (max-width: 1180px) {
+      .proto { grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; padding: 16px; }
+      .spec { top: 16px; height: calc(100vh - 32px); padding: 18px; }
+      .desk { height: calc(100vh - 58px); max-height: 900px; }
+    }
+    @media (max-width: 980px) {
+      .proto { display: flex; flex-direction: column; align-items: stretch; padding: 14px; }
+      .stage { width: 100%; }
+      .desk { height: 760px; max-height: none; }
+      .spec { position: static; width: 100%; height: auto; max-height: none; padding: 20px; }
+      .state-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .proto { padding: 10px; gap: 12px; }
+      .desk { height: 700px; min-height: 700px; border-radius: 14px; }
+      .stage-note { padding: 0 3px; }
+      .spec { padding: 16px; border-radius: 14px; }
+      .state-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menubar-plain:nth-of-type(n+3) { display: none; }
+      .menubar-left, .menubar-right { gap: 9px; }
+      .menubar-clock { font-size: 11px; }
+      .menubar-icon:nth-of-type(2) { display: none; }
+      .win-weather { min-width: 0; }
+      .win-weather span { display: none; }
+      .win-search { width: 96px; }
+      .win-center { left: 47%; }
+      .win-tray .tray-icon { display: none; }
+      .desk[data-platform="mac"] .popover { right: 12px; }
+      .desk[data-platform="win"] .popover { right: 10px; bottom: 56px; width: min(356px, calc(100% - 20px)); }
+      .desk[data-platform="mac"] .popover { width: min(356px, calc(100% - 24px)); }
+      .notification { right: 10px; width: min(348px, calc(100% - 20px)); }
+      .rest-main { flex-direction: column; gap: 22px; padding: 12px 24px 20px; }
+      .rest-copy { text-align: center; }
+      .rest-copy h2 { font-size: 28px; }
+      .rest-actions { justify-content: center; margin-top: 20px; }
+      .rest-ring { width: 180px; }
+      .rest-head { padding: 16px 18px 0; }
+      .rest-brand-note { display: none; }
+      .rest-foot { padding: 0 18px 16px; }
+      .ring-copy strong { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24">
+        <path d="M19.9 4.3c-7.4.2-12 2.9-13.4 8.5-.4 1.7-.3 3.3.2 4.7 4.7.5 8.5-1 10.8-4.2 1.6-2.3 2.3-5.5 2.4-9Z" fill="currentColor"/>
+        <path d="M4.5 19.8c2.6-5.2 6.6-8.9 12.2-11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24">
+        <path d="M16.4 12.6c0-2.1 1.7-3.2 1.8-3.3-1-1.5-2.6-1.7-3.2-1.8-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.7-.4 6.7 1.1 8.9.7 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.8.7 1.2 0 2-1.1 2.8-2.1.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.5-1-2.5-3.4Zm-2.6-6.5c.6-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.1 1.9-1 2.9 1.1.1 2.2-.6 2.9-1.4Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.9 12.6a10.2 10.2 0 0 1 14.2 0"/>
+        <path d="M1.8 9.3a14.6 14.6 0 0 1 20.4 0"/>
+        <path d="M8.2 16a5.6 5.6 0 0 1 7.6 0"/>
+        <circle cx="12" cy="19.2" r=".8" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.4" y="7" width="17" height="10" rx="2.6"/>
+        <path d="M21.7 10.4v3.2"/>
+        <rect x="5.2" y="9.7" width="10.7" height="4.6" rx="1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h7M15 7h5M4 17h3M11 17h9"/>
+        <circle cx="13" cy="7" r="2"/>
+        <circle cx="9" cy="17" r="2"/>
+      </symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="3" width="10" height="18" rx="5"/>
+        <path d="M12 3.2v5.2"/>
+      </symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.8" y="6" width="18.4" height="12" rx="2.6"/>
+        <path d="M6.6 10h.01M10 10h.01M13.3 10h.01M16.6 10h.01M8 14h8"/>
+      </symbol>
+      <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="3.2"/>
+        <path d="m10.2 9.2 4.9 2.8-4.9 2.8V9.2Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 15 6-6 6 6"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="3" width="8.1" height="8.1" rx=".8"/>
+        <rect x="12.9" y="3" width="8.1" height="8.1" rx=".8"/>
+        <rect x="3" y="12.9" width="8.1" height="8.1" rx=".8"/>
+        <rect x="12.9" y="12.9" width="8.1" height="8.1" rx=".8"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <circle cx="10.8" cy="10.8" r="6.3"/>
+        <path d="m16 16 4.5 4.5"/>
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.2 7.2a2 2 0 0 1 2-2h4l2 2.2h7.6a2 2 0 0 1 2 2v7.4a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2V7.2Z"/>
+        <path d="M3.4 10h17.2"/>
+      </symbol>
+      <symbol id="i-cloud-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.4 4.2v1.5M7.3 6l1 1.1M17.6 6l-1 1.1"/>
+        <path d="M7.4 18h9a3 3 0 0 0 .3-6 4.7 4.7 0 0 0-9 1.1A2.45 2.45 0 0 0 7.4 18Z"/>
+        <path d="M5.9 14.1a3.2 3.2 0 0 1 1.5-2.5"/>
+      </symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+        <path d="M16.2 8.8a4.7 4.7 0 0 1 0 6.4M18.8 6.4a8.2 8.2 0 0 1 0 11.2"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="proto">
+    <main class="stage" aria-label="灵魂小憩界面原型">
+      <div class="desk" id="desk" data-platform="mac" data-theme="light" data-state="focus" data-view="main">
+        <div class="wallpaper" aria-hidden="true"></div>
+
+        <header class="mac-menubar" aria-label="macOS 菜单栏示意">
+          <div class="menubar-left">
+            <span class="menubar-apple" aria-hidden="true"><svg><use href="#i-apple"></use></svg></span>
+            <span class="menubar-strong">灵魂小憩</span>
+            <span class="menubar-plain">编辑</span>
+            <span class="menubar-plain">窗口</span>
+            <span class="menubar-plain">帮助</span>
+          </div>
+          <div class="menubar-right">
+            <button class="menubar-status" id="menuApp" type="button" aria-expanded="true" aria-label="收起灵魂小憩面板" title="灵魂小憩">
+              <svg class="status-leaf" aria-hidden="true"><use href="#i-leaf"></use></svg>
+              <span id="menuLabel">24:18</span>
+            </button>
+            <span class="menubar-icon" aria-hidden="true"><svg><use href="#i-wifi"></use></svg></span>
+            <span class="menubar-icon" aria-hidden="true"><svg><use href="#i-battery"></use></svg></span>
+            <span class="menubar-clock">周二 11:32</span>
+          </div>
+        </header>
+
+        <footer class="win-taskbar" id="winTaskbar" aria-label="Windows 任务栏示意">
+          <div class="win-weather">
+            <svg aria-hidden="true"><use href="#i-cloud-sun"></use></svg>
+            <span><b>18°</b> 多云</span>
+          </div>
+          <div class="win-center" aria-hidden="true">
+            <span class="win-start"><svg class="win-logo"><use href="#i-windows"></use></svg></span>
+            <span class="win-search"><svg><use href="#i-search"></use></svg>搜索</span>
+            <span class="win-pin edge"><i></i></span>
+            <span class="win-pin"><svg><use href="#i-folder"></use></svg></span>
+            <span class="win-pin is-open"><span class="pin-leaf"><svg><use href="#i-leaf"></use></svg></span></span>
+          </div>
+          <div class="win-tray">
+            <span class="tray-chevron" aria-hidden="true"><svg><use href="#i-chevron-up"></use></svg></span>
+            <button class="tray-btn" id="trayApp" type="button" aria-expanded="true" aria-label="收起灵魂小憩面板" title="灵魂小憩">
+              <svg class="tray-leaf" aria-hidden="true"><use href="#i-leaf"></use></svg>
+            </button>
+            <span class="tray-icon" aria-hidden="true"><svg><use href="#i-wifi"></use></svg></span>
+            <span class="tray-icon" aria-hidden="true"><svg><use href="#i-volume"></use></svg></span>
+            <span class="win-clock"><b>11:32</b><span>2026/12/22</span></span>
+          </div>
+        </footer>
+
+        <section class="popover" id="popover" role="dialog" aria-label="灵魂小憩面板">
+          <div class="panel-view" id="viewMain">
+            <header class="panel-head">
+              <div class="brand">
+                <span class="app-icon" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>
+                <div class="brand-copy">
+                  <span class="brand-name">灵魂小憩</span>
+                  <span class="status-line" aria-live="polite"><span class="status-dot tone-focus" id="statusDot"></span><span id="statusText">专注中</span></span>
+                </div>
+              </div>
+              <button class="icon-button" id="btnSettings" type="button" aria-label="打开设置" title="设置">
+                <svg aria-hidden="true"><use href="#i-sliders"></use></svg>
+              </button>
+            </header>
+
+            <section class="timer" aria-label="提醒倒计时">
+              <div class="timer-label" id="cdLabel">距离下次休息</div>
+              <div class="timer-time" id="cdTime">24:18</div>
+              <div class="timer-track" aria-hidden="true"><i id="cdProgress"></i></div>
+              <div class="timer-meta"><span id="cdSub">已专注 20 分 42 秒</span><span id="cdSubRight">本轮 45 分钟</span></div>
+            </section>
+
+            <section class="signals" aria-label="活动检测">
+              <div class="signal" id="sigMouse">
+                <span class="sig-icon" aria-hidden="true"><svg><use href="#i-mouse"></use></svg></span>
+                <span class="sig-copy"><b>鼠标</b><span class="sig-text" id="sigMouseText">刚刚活动</span></span>
+                <i class="sig-state" aria-hidden="true"></i>
+              </div>
+              <div class="signal" id="sigKeyboard">
+                <span class="sig-icon" aria-hidden="true"><svg><use href="#i-keyboard"></use></svg></span>
+                <span class="sig-copy"><b>键盘</b><span class="sig-text" id="sigKeyboardText">12 秒前</span></span>
+                <i class="sig-state" aria-hidden="true"></i>
+              </div>
+              <div class="signal is-off" id="sigVideo">
+                <span class="sig-icon" aria-hidden="true"><svg><use href="#i-video"></use></svg></span>
+                <span class="sig-copy"><b>视频</b><span class="sig-text" id="sigVideoText">未播放</span></span>
+                <i class="sig-state" aria-hidden="true"></i>
+              </div>
+              <p class="signal-note" id="signalNote" hidden></p>
+            </section>
+
+            <div class="panel-actions">
+              <button class="btn primary" id="btnPrimary" type="button">休息一下</button>
+              <button class="btn secondary" id="btnSecondary" type="button">暂停提醒</button>
+            </div>
+            <footer class="panel-footer">
+              <span>今日专注 <b id="focusToday">2 小时 16 分</b></span>
+              <span>休息 <b id="breakCount">2</b> 次</span>
+            </footer>
+          </div>
+
+          <div class="panel-view settings-view" id="viewSettings" hidden>
+            <header class="settings-head">
+              <button class="icon-button" id="btnBack" type="button" aria-label="返回主面板" title="返回">
+                <svg aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+              </button>
+              <h2>设置</h2>
+              <span class="save-note">自动保存</span>
+            </header>
+            <div class="settings-scroll">
+              <div class="section-label">提醒节奏</div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div class="setting-copy"><b>提醒间隔</b><span>连续用屏多久后提醒</span></div>
+                  <div class="stepper" aria-label="提醒间隔">
+                    <button class="step-btn" type="button" data-step="work" data-dir="-1" aria-label="减少提醒间隔">−</button>
+                    <output class="step-value" id="workValue">45 分钟</output>
+                    <button class="step-btn" type="button" data-step="work" data-dir="1" aria-label="增加提醒间隔">+</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-copy"><b>休息时长</b><span>每次休息的倒计时</span></div>
+                  <div class="stepper" aria-label="休息时长">
+                    <button class="step-btn" type="button" data-step="rest" data-dir="-1" aria-label="减少休息时长">−</button>
+                    <output class="step-value" id="restValue">5 分钟</output>
+                    <button class="step-btn" type="button" data-step="rest" data-dir="1" aria-label="增加休息时长">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-label">智能判断</div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div class="setting-copy"><b>离开判定</b><span id="idleDesc">键鼠与视频静止 3 分钟后暂停计时</span></div>
+                  <div class="stepper" aria-label="离开判定">
+                    <button class="step-btn" type="button" data-step="idle" data-dir="-1" aria-label="减少离开判定分钟数">−</button>
+                    <output class="step-value" id="idleValue">3 分钟</output>
+                    <button class="step-btn" type="button" data-step="idle" data-dir="1" aria-label="增加离开判定分钟数">+</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-copy"><b>视频播放时继续计时</b><span>正在看视频时，不会被判断成离开</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="视频播放时继续计时" data-switch="videoCounting"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-copy"><b>离开达到休息时长，自动算一次休息</b><span id="idleBreakDesc">离开满 5 分钟后回来，从新一轮开始</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="离开达到休息时长自动算一次休息" data-switch="idleBreak"></button>
+                </div>
+              </div>
+
+              <div class="section-label">提醒方式</div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div class="setting-copy"><b>系统通知</b><span>到点后发送桌面通知</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="系统通知" data-switch="notify"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-copy"><b>休息浮层</b><span>全屏显示倒计时，可提前结束</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="休息浮层" data-switch="overlay"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-copy"><b>提示音</b><span>到点时播放轻柔的提示音</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="提示音" data-switch="sound"></button>
+                </div>
+              </div>
+
+              <div class="section-label">启动</div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div class="setting-copy"><b>登录时启动</b><span>登录后在后台安静运行</span></div>
+                  <button class="switch" type="button" role="switch" aria-checked="false" aria-label="登录时启动" data-switch="autostart"></button>
+                </div>
+              </div>
+
+              <p class="privacy-note">只判断有没有活动、是否在播放视频。不保存按键内容、鼠标轨迹、视频标题或网址，也不联网。</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="notification" id="notification" aria-label="休息提醒" hidden>
+          <div class="notify-head">
+            <span class="notify-app"><span class="app-icon" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>灵魂小憩</span>
+            <span class="notify-time">现在</span>
+            <button class="notify-close" id="notifyClose" type="button" aria-label="关闭提醒" title="关闭提醒">
+              <svg aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+          <strong class="notify-title">该休息一下了</strong>
+          <p class="notify-text" id="notifyBody">已经连续用屏 45 分钟。起身走走，看看远处。</p>
+          <div class="notify-actions">
+            <button class="btn primary" id="notifyRest" type="button">休息 5 分钟</button>
+            <button class="btn secondary" id="notifySnooze" type="button">稍后 5 分钟</button>
+          </div>
+        </aside>
+
+        <div class="rest-screen" id="restScreen" hidden>
+          <header class="rest-head">
+            <div class="rest-brand">
+              <span class="app-icon" aria-hidden="true"><svg><use href="#i-leaf"></use></svg></span>
+              <div><b>灵魂小憩</b><span>正在休息</span></div>
+            </div>
+            <span class="rest-brand-note">把屏幕放下，照顾一下自己</span>
+          </header>
+          <main class="rest-main">
+            <div class="rest-ring" role="img" aria-label="休息倒计时">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-track" cx="100" cy="100" r="88"></circle>
+                <circle class="ring-value" id="restRing" cx="100" cy="100" r="88"></circle>
+              </svg>
+              <div class="ring-copy">
+                <span>本次休息</span>
+                <strong id="restTime">04:32</strong>
+                <small id="restTotal">共 5 分钟</small>
+              </div>
+            </div>
+            <section class="rest-copy">
+              <p class="rest-kicker">现在，把目光移开屏幕</p>
+              <h2>站起来，走两步。<br>看看窗外最远的地方。</h2>
+              <p class="rest-tip" id="restTip">肩膀放松，慢慢呼吸。</p>
+              <div class="rest-actions">
+                <button class="btn rest-primary" id="btnFinishRest" type="button">完成休息</button>
+                <button class="btn rest-secondary" id="btnSkipRest" type="button">跳过本次</button>
+              </div>
+            </section>
+          </main>
+          <footer class="rest-foot">休息期间暂停检测与计时，结束后自动开始下一轮</footer>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="stage-note">可点击的原型 · 数值与状态均为模拟 · 原生质感以最终平台控件为准</p>
+    </main>
+
+    <aside class="spec" aria-label="原型说明与控制">
+      <span class="spec-kicker">完整界面草稿 · v1</span>
+      <h1>灵魂小憩 <small>soul-rest</small></h1>
+      <p class="spec-lead">监测键鼠活动与视频播放，按你设定的节奏提醒休息。先确认信息架构和交互，再做 macOS / Windows 原生实现。</p>
+      <div class="spec-chips">
+        <span class="spec-chip">Tauri 2</span>
+        <span class="spec-chip">macOS + Windows</span>
+        <span class="spec-chip">本地运行</span>
+        <span class="spec-chip">不记录按键内容</span>
+      </div>
+
+      <section class="spec-section">
+        <h3>预览平台</h3>
+        <div class="seg" id="platformSwitch" role="group" aria-label="预览平台">
+          <button type="button" data-platform="mac" aria-pressed="true">macOS</button>
+          <button type="button" data-platform="win" aria-pressed="false">Windows</button>
+        </div>
+      </section>
+
+      <section class="spec-section">
+        <h3>界面状态</h3>
+        <div class="state-grid" id="stateSwitch" role="group" aria-label="界面状态">
+          <button class="preview-btn" type="button" data-preview="focus" aria-pressed="true"><span class="dot focus"></span>专注中</button>
+          <button class="preview-btn" type="button" data-preview="video" aria-pressed="false"><span class="dot video"></span>视频播放</button>
+          <button class="preview-btn" type="button" data-preview="idle" aria-pressed="false"><span class="dot idle"></span>离开中</button>
+          <button class="preview-btn" type="button" data-preview="due" aria-pressed="false"><span class="dot due"></span>到点提醒</button>
+          <button class="preview-btn" type="button" data-preview="rest" aria-pressed="false"><span class="dot rest"></span>休息中</button>
+          <button class="preview-btn" type="button" data-preview="paused" aria-pressed="false"><span class="dot idle"></span>已暂停</button>
+        </div>
+      </section>
+
+      <section class="spec-section">
+        <h3>外观</h3>
+        <div class="seg" id="themeSwitch" role="group" aria-label="应用外观">
+          <button type="button" data-theme-value="light" aria-pressed="true">浅色</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false">深色</button>
+        </div>
+      </section>
+
+      <section class="spec-section">
+        <h3>直接打开</h3>
+        <div class="open-row">
+          <button class="open-btn" id="specMain" type="button">主面板</button>
+          <button class="open-btn" id="specSettings" type="button">设置</button>
+        </div>
+        <p class="spec-hint">点菜单栏 / 任务栏里的叶子图标可以收起面板；到点时点它能看到「该休息了」面板。休息浮层里的按钮也能点。</p>
+      </section>
+
+      <section class="spec-section">
+        <h3>计时规则</h3>
+        <ul class="spec-list">
+          <li>键鼠活动或视频播放，都算持续用屏。</li>
+          <li>键鼠和视频都静止满 <span id="ruleIdleMin">3 分钟</span>，暂停倒计时；离开满一次休息时长，回来算作完成一次休息。</li>
+          <li>无输入但视频在播，照常计时，也不隐藏休息提醒。</li>
+        </ul>
+      </section>
+
+      <section class="spec-section">
+        <h3>检测方式</h3>
+        <table class="spec-table">
+          <thead><tr><th>信号</th><th>Windows</th><th>macOS</th></tr></thead>
+          <tbody>
+            <tr><td>鼠标 / 键盘</td><td>系统输入活动 + 光标位置，不读键值</td><td>系统鼠标 / 键盘空闲时间</td></tr>
+            <tr><td>视频播放</td><td>系统媒体会话，区分视频与音乐</td><td>全屏窗口 + 音频输出推断</td></tr>
+            <tr><td>额外权限</td><td>无</td><td>待实机验证</td></tr>
+          </tbody>
+        </table>
+        <p class="spec-hint">Mac 的视频检测精度需在真机确认；若首版不够稳定，再评估接入更精准的媒体会话能力。</p>
+      </section>
+
+      <section class="spec-section">
+        <h3>请确认</h3>
+        <ol class="spec-list">
+          <li>默认每 <b>45 分钟</b>提醒一次，每次休息 <b>5 分钟</b>，可在设置里改。</li>
+          <li>视频播放算作持续用屏，照常计时和提醒。</li>
+          <li>到点保底显示系统通知；可同时弹出全屏休息浮层，可稍后 5 分钟或跳过。</li>
+          <li>macOS 与 Windows 使用同一套界面结构，分别贴合菜单栏与托盘。</li>
+        </ol>
+      </section>
+
+      <section class="spec-section">
+        <h3>隐私边界</h3>
+        <p class="spec-privacy">只判断“有没有活动、是否在播放视频”。不保存按键内容、鼠标轨迹、视频标题或网址；全部数据留在本机，不联网。</p>
+      </section>
+
+      <p class="spec-note">设置里的开关用于确认分组和文案；本轮原型重点演示主流程、到点提醒和休息浮层，开关的真实联动在实现阶段接通。</p>
+      <footer class="spec-footer">原型中的数值与状态为模拟数据。毛玻璃、系统通知、菜单栏 / 托盘浮窗等原生质感，以最终平台控件为准。字体在 Windows 上预览 macOS 时会按系统回退。</footer>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+      const el = {
+        desk: $("#desk"),
+        popover: $("#popover"),
+        viewMain: $("#viewMain"),
+        viewSettings: $("#viewSettings"),
+        menuApp: $("#menuApp"),
+        menuLabel: $("#menuLabel"),
+        trayApp: $("#trayApp"),
+        statusDot: $("#statusDot"),
+        statusText: $("#statusText"),
+        cdLabel: $("#cdLabel"),
+        cdTime: $("#cdTime"),
+        cdProgress: $("#cdProgress"),
+        cdSub: $("#cdSub"),
+        cdSubRight: $("#cdSubRight"),
+        sigMouse: $("#sigMouse"),
+        sigMouseText: $("#sigMouseText"),
+        sigKeyboard: $("#sigKeyboard"),
+        sigKeyboardText: $("#sigKeyboardText"),
+        sigVideo: $("#sigVideo"),
+        sigVideoText: $("#sigVideoText"),
+        signalNote: $("#signalNote"),
+        btnPrimary: $("#btnPrimary"),
+        btnSecondary: $("#btnSecondary"),
+        breakCount: $("#breakCount"),
+        ruleIdleMin: $("#ruleIdleMin"),
+        btnSettings: $("#btnSettings"),
+        btnBack: $("#btnBack"),
+        workValue: $("#workValue"),
+        restValue: $("#restValue"),
+        idleValue: $("#idleValue"),
+        idleDesc: $("#idleDesc"),
+        idleBreakDesc: $("#idleBreakDesc"),
+        notification: $("#notification"),
+        notifyBody: $("#notifyBody"),
+        notifyRest: $("#notifyRest"),
+        notifySnooze: $("#notifySnooze"),
+        notifyClose: $("#notifyClose"),
+        restScreen: $("#restScreen"),
+        restRing: $("#restRing"),
+        restTime: $("#restTime"),
+        restTotal: $("#restTotal"),
+        restTip: $("#restTip"),
+        btnFinishRest: $("#btnFinishRest"),
+        btnSkipRest: $("#btnSkipRest"),
+        toast: $("#toast"),
+        specMain: $("#specMain"),
+        specSettings: $("#specSettings"),
+      };
+
+      const STEP_CONFIG = {
+        work: { key: "workMinutes", min: 15, max: 120, step: 5 },
+        rest: { key: "restMinutes", min: 1, max: 30, step: 1 },
+        idle: { key: "idleMinutes", min: 1, max: 15, step: 1 },
+      };
+      const REST_TIPS = [
+        "肩膀放松，慢慢呼吸。",
+        "起身倒杯水，活动一下手腕。",
+        "看看窗外最远的树或建筑。",
+        "转转脖子，力度轻一点。",
+      ];
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 88;
+
+      const state = {
+        platform: "mac",
+        theme: "light",
+        status: "focus",
+        view: "main",
+        popoverVisible: true,
+        notificationDismissed: false,
+        snoozing: false,
+        workMinutes: 45,
+        restMinutes: 5,
+        idleMinutes: 3,
+        cycleSeconds: 0,
+        remaining: 0,
+        breakCount: 2,
+        restTipIndex: 0,
+        switches: {
+          videoCounting: true,
+          idleBreak: true,
+          notify: true,
+          overlay: true,
+          sound: true,
+          autostart: false,
+        },
+      };
+
+      function pad2(value) {
+        return String(value).padStart(2, "0");
+      }
+      function clockText(seconds) {
+        const safe = Math.max(0, Math.round(seconds));
+        return `${pad2(Math.floor(safe / 60))}:${pad2(safe % 60)}`;
+      }
+      function durationText(seconds) {
+        const safe = Math.max(0, Math.round(seconds));
+        const hours = Math.floor(safe / 3600);
+        const minutes = Math.floor((safe % 3600) / 60);
+        const secs = safe % 60;
+        if (hours > 0) return `${hours} 小时 ${minutes} 分`;
+        if (minutes > 0) return `${minutes} 分 ${secs} 秒`;
+        return `${secs} 秒`;
+      }
+      function setPressed(selector, attribute, value) {
+        for (const button of $$(selector)) button.setAttribute("aria-pressed", String(button.dataset[attribute] === value));
+      }
+      function setSignal(node, textNode, text, mode) {
+        node.classList.remove("is-active", "is-stale", "is-off", "is-video", "is-muted");
+        if (mode !== "active") node.classList.add(`is-${mode}`);
+        textNode.textContent = text;
+      }
+      function resetFocusCycle(initial) {
+        state.cycleSeconds = state.workMinutes * 60;
+        state.remaining = initial ? Math.round(state.cycleSeconds * 0.54) : state.cycleSeconds;
+      }
+      function enterRest(preview) {
+        state.status = "rest";
+        state.view = "main";
+        state.popoverVisible = false;
+        state.notificationDismissed = false;
+        state.snoozing = false;
+        state.cycleSeconds = Math.max(60, state.restMinutes * 60);
+        state.remaining = preview
+          ? Math.max(1, state.cycleSeconds - Math.min(28, state.cycleSeconds - 1))
+          : state.cycleSeconds;
+        state.restTipIndex = (state.restTipIndex + 1) % REST_TIPS.length;
+        render();
+      }
+      function previewStatus(status) {
+        if (status === "rest") {
+          enterRest(true);
+          return;
+        }
+        state.status = status;
+        state.view = "main";
+        state.notificationDismissed = false;
+        state.snoozing = false;
+        if (status === "focus" || status === "idle" || status === "paused") {
+          resetFocusCycle(true);
+          state.popoverVisible = true;
+        } else if (status === "video") {
+          state.cycleSeconds = state.workMinutes * 60;
+          state.remaining = Math.round(state.cycleSeconds * 0.47);
+          state.popoverVisible = true;
+        } else if (status === "due") {
+          state.cycleSeconds = state.workMinutes * 60;
+          state.remaining = 0;
+          state.popoverVisible = false;
+        }
+        render();
+      }
+      function finishRest(completed) {
+        state.status = "focus";
+        state.view = "main";
+        state.popoverVisible = true;
+        state.notificationDismissed = false;
+        state.snoozing = false;
+        if (completed) state.breakCount += 1;
+        resetFocusCycle(false);
+        render();
+        showToast(completed ? "休息完成，开始新一轮" : "已跳过本次休息");
+      }
+      function snooze() {
+        state.status = "focus";
+        state.view = "main";
+        state.popoverVisible = true;
+        state.snoozing = true;
+        state.notificationDismissed = false;
+        state.cycleSeconds = 5 * 60;
+        state.remaining = 5 * 60;
+        render();
+        showToast("5 分钟后再次提醒");
+      }
+      function copyForState() {
+        if (state.status === "focus" && state.snoozing) {
+          return { text: "稍后提醒", tone: "focus", label: "稍后提醒", primary: "休息一下", secondary: "暂停提醒" };
+        }
+        switch (state.status) {
+          case "focus": return { text: "专注中", tone: "focus", label: "距离下次休息", primary: "休息一下", secondary: "暂停提醒" };
+          case "video": return { text: "视频播放中", tone: "video", label: "距离下次休息", primary: "休息一下", secondary: "暂停提醒" };
+          case "idle": return { text: "离开中", tone: "idle", label: "计时已暂停", primary: "继续计时", secondary: "暂停提醒" };
+          case "due": return { text: "该休息了", tone: "due", label: "该休息了", primary: `开始 ${state.restMinutes} 分钟休息`, secondary: "稍后 5 分钟" };
+          case "paused": return { text: "已暂停", tone: "idle", label: "提醒已暂停", primary: "继续提醒", secondary: "现在休息" };
+          default: return { text: "专注中", tone: "focus", label: "距离下次休息", primary: "休息一下", secondary: "暂停提醒" };
+        }
+      }
+      function signalData() {
+        switch (state.status) {
+          case "video":
+            return {
+              mouse: ["active", "1 分钟前"],
+              keyboard: ["stale", "2 分钟前"],
+              video: ["video", "浏览器视频 · 播放中"],
+              note: ["视频播放也计入用屏时间", "video"],
+            };
+          case "idle":
+            return {
+              mouse: ["stale", "5 分钟前"],
+              keyboard: ["stale", "5 分钟前"],
+              video: ["off", "未播放"],
+              note: ["没有键鼠活动，也没有视频播放", "muted"],
+            };
+          case "due":
+            return {
+              mouse: ["active", "刚刚活动"],
+              keyboard: ["active", "8 秒前"],
+              video: ["off", "未播放"],
+              note: null,
+            };
+          case "paused":
+            return {
+              mouse: ["muted", "已暂停"],
+              keyboard: ["muted", "已暂停"],
+              video: ["muted", "已暂停"],
+              note: ["暂停期间不检测活动", "muted"],
+            };
+          default:
+            return {
+              mouse: ["active", "刚刚活动"],
+              keyboard: ["active", "12 秒前"],
+              video: ["off", "未播放"],
+              note: null,
+            };
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.hidden = false;
+        el.toast.classList.remove("is-leaving");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          el.toast.classList.add("is-leaving");
+          toastTimer = window.setTimeout(() => {
+            el.toast.hidden = true;
+            el.toast.classList.remove("is-leaving");
+          }, 220);
+        }, 2200);
+      }
+
+      function render() {
+        el.desk.dataset.platform = state.platform;
+        el.desk.dataset.theme = state.theme;
+        el.desk.dataset.state = state.status;
+        el.desk.dataset.view = state.view;
+        setPressed("#platformSwitch [data-platform]", "platform", state.platform);
+        setPressed("#themeSwitch [data-theme-value]", "themeValue", state.theme);
+        setPressed("#stateSwitch [data-preview]", "preview", state.status);
+
+        const copy = copyForState();
+        el.statusDot.className = `status-dot tone-${copy.tone}`;
+        el.statusText.textContent = copy.text;
+        el.cdLabel.textContent = copy.label;
+        el.cdTime.textContent = clockText(state.remaining);
+        el.btnPrimary.textContent = copy.primary;
+        el.btnSecondary.textContent = copy.secondary;
+
+        const elapsed = Math.max(0, state.cycleSeconds - state.remaining);
+        const progress = state.cycleSeconds > 0 ? Math.min(1, Math.max(0, elapsed / state.cycleSeconds)) : 0;
+        el.cdProgress.style.width = `${(progress * 100).toFixed(1)}%`;
+
+        if (state.status === "due") {
+          el.cdSub.textContent = "这一轮专注结束了";
+          el.cdSubRight.textContent = `休息 ${state.restMinutes} 分钟再继续`;
+        } else if (state.snoozing) {
+          el.cdSub.textContent = "已按你的选择稍后";
+          el.cdSubRight.textContent = "5 分钟后再次提醒";
+        } else if (state.status === "paused") {
+          el.cdSub.textContent = `已专注 ${durationText(elapsed)}`;
+          el.cdSubRight.textContent = "恢复后接着计时";
+        } else if (state.status === "idle") {
+          el.cdSub.textContent = `已专注 ${durationText(elapsed)}`;
+          el.cdSubRight.textContent = `本轮 ${Math.round(state.cycleSeconds / 60)} 分钟`;
+        } else {
+          el.cdSub.textContent = `已专注 ${durationText(elapsed)}`;
+          el.cdSubRight.textContent = `本轮 ${Math.round(state.cycleSeconds / 60)} 分钟`;
+        }
+
+        const signals = signalData();
+        setSignal(el.sigMouse, el.sigMouseText, signals.mouse[1], signals.mouse[0]);
+        setSignal(el.sigKeyboard, el.sigKeyboardText, signals.keyboard[1], signals.keyboard[0]);
+        setSignal(el.sigVideo, el.sigVideoText, signals.video[1], signals.video[0]);
+        el.signalNote.hidden = !signals.note;
+        el.signalNote.textContent = signals.note ? signals.note[0] : "";
+        el.signalNote.dataset.tone = signals.note ? signals.note[1] : "";
+
+        const isResting = state.status === "rest";
+        const showPopover = !isResting && state.popoverVisible;
+        el.popover.hidden = !showPopover;
+        el.viewMain.hidden = state.view !== "main";
+        el.viewSettings.hidden = state.view !== "settings";
+        el.notification.hidden = !(state.status === "due" && !state.popoverVisible && !state.notificationDismissed);
+        el.notifyBody.textContent = `已经连续用屏 ${state.workMinutes} 分钟。起身走走，看看远处。`;
+        el.notifyRest.textContent = `休息 ${state.restMinutes} 分钟`;
+        el.restScreen.hidden = !isResting;
+
+        if (isResting) {
+          el.restTime.textContent = clockText(state.remaining);
+          el.restTotal.textContent = `共 ${Math.round(state.cycleSeconds / 60)} 分钟`;
+          el.restTip.textContent = REST_TIPS[state.restTipIndex % REST_TIPS.length];
+          const ratio = state.cycleSeconds > 0 ? Math.min(1, Math.max(0, state.remaining / state.cycleSeconds)) : 0;
+          el.restRing.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+          el.restRing.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2)}`;
+        }
+
+        let menuLabel = clockText(state.remaining);
+        if (state.status === "due") menuLabel = "该休息了";
+        else if (state.status === "paused") menuLabel = "已暂停";
+        else if (state.status === "idle") menuLabel = "离开中";
+        else if (state.status === "rest") menuLabel = "休息中";
+        el.menuLabel.textContent = menuLabel;
+        el.menuApp.setAttribute("aria-expanded", String(showPopover));
+        el.trayApp.setAttribute("aria-expanded", String(showPopover));
+        el.menuApp.setAttribute("aria-label", showPopover ? "收起灵魂小憩面板" : "打开灵魂小憩面板");
+        el.trayApp.setAttribute("aria-label", showPopover ? "收起灵魂小憩面板" : "打开灵魂小憩面板");
+        el.trayApp.classList.toggle("has-attention", state.status === "due");
+        const countdownText = ["focus", "video", "idle", "paused"].includes(state.status) ? ` · ${clockText(state.remaining)}` : "";
+        el.trayApp.title = `灵魂小憩 · ${copy.text}${countdownText}`;
+        el.menuApp.title = `灵魂小憩 · ${copy.text}${countdownText}`;
+
+        el.breakCount.textContent = String(state.breakCount);
+        el.workValue.textContent = `${state.workMinutes} 分钟`;
+        el.restValue.textContent = `${state.restMinutes} 分钟`;
+        el.idleValue.textContent = `${state.idleMinutes} 分钟`;
+        el.idleDesc.textContent = `键鼠与视频静止 ${state.idleMinutes} 分钟后暂停计时`;
+        el.idleBreakDesc.textContent = `离开满 ${state.restMinutes} 分钟后回来，从新一轮开始`;
+        el.ruleIdleMin.textContent = `${state.idleMinutes} 分钟`;
+        for (const toggle of $$(".switch[data-switch]")) {
+          toggle.setAttribute("aria-checked", String(Boolean(state.switches[toggle.dataset.switch])));
+        }
+      }
+
+      function tick() {
+        const running = state.status === "focus" || state.status === "video" || state.status === "rest";
+        if (!running || state.remaining <= 0) return;
+        state.remaining -= 1;
+        if (state.remaining <= 0) {
+          if (state.status === "rest") {
+            finishRest(true);
+            return;
+          }
+          state.status = "due";
+          state.view = "main";
+          state.popoverVisible = false;
+          state.notificationDismissed = false;
+          state.snoozing = false;
+        }
+        render();
+      }
+
+      function togglePopover() {
+        if (state.status === "rest") return;
+        state.popoverVisible = !state.popoverVisible;
+        render();
+      }
+      function openSettingsPanel() {
+        if (state.status === "rest") {
+          showToast("休息结束后再调整设置");
+          return;
+        }
+        state.view = "settings";
+        state.popoverVisible = true;
+        render();
+      }
+      function openMainPanel() {
+        if (state.status === "rest") {
+          showToast("休息结束后再打开面板");
+          return;
+        }
+        state.view = "main";
+        state.popoverVisible = true;
+        render();
+      }
+      function handlePrimary() {
+        if (state.status === "idle") {
+          state.status = "focus";
+          state.popoverVisible = true;
+          render();
+          showToast("已继续计时");
+          return;
+        }
+        if (state.status === "paused") {
+          state.status = "focus";
+          state.popoverVisible = true;
+          render();
+          showToast("已继续提醒");
+          return;
+        }
+        if (state.status === "focus" || state.status === "video" || state.status === "due") {
+          enterRest(false);
+        }
+      }
+      function handleSecondary() {
+        if (state.status === "due") {
+          snooze();
+          return;
+        }
+        if (state.status === "paused") {
+          enterRest(false);
+          return;
+        }
+        if (state.status === "focus" || state.status === "video" || state.status === "idle") {
+          state.status = "paused";
+          state.popoverVisible = true;
+          render();
+          showToast("提醒已暂停");
+        }
+      }
+      function stepSetting(name, direction) {
+        const config = STEP_CONFIG[name];
+        if (!config) return;
+        const next = Math.min(config.max, Math.max(config.min, state[config.key] + direction * config.step));
+        if (next === state[config.key]) return;
+        state[config.key] = next;
+        render();
+      }
+
+      for (const button of $$("#platformSwitch [data-platform]")) {
+        button.addEventListener("click", () => {
+          state.platform = button.dataset.platform;
+          render();
+        });
+      }
+      for (const button of $$("#themeSwitch [data-theme-value]")) {
+        button.addEventListener("click", () => {
+          state.theme = button.dataset.themeValue;
+          render();
+        });
+      }
+      for (const button of $$("#stateSwitch [data-preview]")) {
+        button.addEventListener("click", () => previewStatus(button.dataset.preview));
+      }
+      el.menuApp.addEventListener("click", togglePopover);
+      el.trayApp.addEventListener("click", togglePopover);
+      el.btnSettings.addEventListener("click", openSettingsPanel);
+      el.btnBack.addEventListener("click", () => {
+        state.view = "main";
+        render();
+      });
+      el.btnPrimary.addEventListener("click", handlePrimary);
+      el.btnSecondary.addEventListener("click", handleSecondary);
+      el.notifyClose.addEventListener("click", () => {
+        state.notificationDismissed = true;
+        render();
+      });
+      el.notifyRest.addEventListener("click", () => enterRest(false));
+      el.notifySnooze.addEventListener("click", snooze);
+      el.btnFinishRest.addEventListener("click", () => finishRest(true));
+      el.btnSkipRest.addEventListener("click", () => finishRest(false));
+      el.specMain.addEventListener("click", openMainPanel);
+      el.specSettings.addEventListener("click", openSettingsPanel);
+
+      document.addEventListener("click", (event) => {
+        const stepButton = event.target.closest(".step-btn");
+        if (stepButton) {
+          stepSetting(stepButton.dataset.step, Number(stepButton.dataset.dir));
+          return;
+        }
+        const toggle = event.target.closest(".switch[data-switch]");
+        if (toggle) {
+          const key = toggle.dataset.switch;
+          state.switches[key] = !state.switches[key];
+          render();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (state.status === "rest") return;
+        if (state.view === "settings") {
+          state.view = "main";
+          render();
+          return;
+        }
+        if (state.popoverVisible) {
+          state.popoverVisible = false;
+          render();
+        }
+      });
+
+      resetFocusCycle(true);
+      render();
+      window.setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
