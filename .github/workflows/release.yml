@@ -1,0 +1,191 @@
+name: Release
+
+# 推 v* 标签即发布未公证的预览：macOS zip / dmg / SHA256SUMS 与 Windows x64 便携 zip /
+# SHA256SUMS-windows-x64。macOS 由 release job 创建/更新 release，Windows job 只上传文件。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '已存在的 tag，例如 v0.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.event.inputs.tag || github.ref_name }}
+    permissions:
+      contents: read
+
+  release:
+    needs: test
+    # macOS arm64 runner 容量长期紧张，发布任务改用 Intel 池；产物仍是 universal。
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate tag and version
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "tag 必须以 v 开头：$TAG" >&2; exit 1 ;;
+          esac
+          VERSION="${TAG#v}"
+          SOURCE_VERSION="$(sed -n 's/.*static let value = "\(.*\)".*/\1/p' Sources/SoulRestCore/Version.swift | head -1)"
+          test "$VERSION" = "$SOURCE_VERSION" \
+            || { echo "tag $TAG 与 Version.swift 版本 $SOURCE_VERSION 不一致" >&2; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mcp -> target
+
+      - name: Build and package
+        run: EXPECTED_VERSION="$VERSION" bash scripts/package.sh
+
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          cat > build/release-notes.md <<NOTES
+          ## SoulRest ${VERSION}
+
+          ### macOS 14+
+
+          macOS 14+ 通用二进制（arm64 + x86_64）预览，**ad-hoc 签名、未公证**。应用是菜单栏 App（无 Dock 图标）。
+
+          首次打开会被 Gatekeeper 拦下：到「系统设置 → 隐私与安全性」点「仍要打开」，或在 Finder 里右键 App →「打开」→「仍要打开」。
+
+          安装：解压 .zip，或打开 .dmg 后把 SoulRest 拖进「应用程序」。
+
+          ### Windows x64（预览，未签名）
+
+          Windows 10 1903+ / Windows 11 x64 便携包：\`SoulRest-${VERSION}-windows-x64.zip\`（文件名见 Release 资源）。**未签名、仅 x64**；首次运行可能被 SmartScreen 提示，点「更多信息 → 仍要运行」。没有 MSI、自动更新或 ARM64。
+
+          **前置：Microsoft Edge WebView2 Runtime。** Windows 11 自带；Windows 10 通常已随 Edge 安装，但包内不附带。若缺少 WebView2 Runtime，\`soul-rest.exe\` 无法启动，请先从 Microsoft 官网安装。
+
+          解压后运行 \`soul-rest.exe\`（托盘常驻；默认每 45 分钟提醒、休息 5 分钟）。\`soul-rest-cli.exe\` 提供 JSON 命令行，\`soul-rest-mcp.exe\` 提供 MCP stdio 入口。
+
+          校验（PowerShell）：
+
+          \`\`\`powershell
+          (Get-FileHash .\\SoulRest-${VERSION}-windows-x64.zip -Algorithm SHA256).Hash
+          Get-Content .\\SHA256SUMS-windows-x64
+          \`\`\`
+
+          使用与隐私说明见仓库 README：https://github.com/${GITHUB_REPOSITORY}
+
+          ### 校验
+
+          shasum -a 256 -c SHA256SUMS --ignore-missing
+
+          ### 源码与许可
+
+          源码（本 tag）：https://github.com/${GITHUB_REPOSITORY}/tree/${TAG}
+          许可：AGPL-3.0-only
+          NOTES
+
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          FILES=(
+            "dist/SoulRest-${VERSION}.zip"
+            "dist/SoulRest-${VERSION}.dmg"
+            "dist/SHA256SUMS"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" \
+              --title "SoulRest ${VERSION}" \
+              --notes-file build/release-notes.md \
+              --verify-tag
+          fi
+          gh release edit "$TAG" \
+            --title "SoulRest ${VERSION}" \
+            --notes-file build/release-notes.md
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[].name)'
+
+  windows:
+    needs: [test, release]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate tag and version
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^v[0-9]') { throw "tag 必须以 v 开头：$($env:TAG)" }
+          $version = $env:TAG.Substring(1)
+          $source = Get-Content -Raw Sources/SoulRestCore/Version.swift
+          if ($source -notmatch 'static let value = "([^"]+)"') { throw "未能从 Version.swift 读出版本号" }
+          $sourceVersion = $Matches[1]
+          if ($version -ne $sourceVersion) { throw "tag $($env:TAG) 与 Version.swift 版本 $sourceVersion 不一致" }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            windows -> target
+            mcp -> target
+
+      - name: Build and package (Windows x64)
+        env:
+          EXPECTED_VERSION: ${{ env.VERSION }}
+        run: node scripts/package-windows.mjs
+
+      - name: Upload Windows artifacts to release
+        shell: pwsh
+        run: |
+          $files = @(
+            "dist/SoulRest-$env:VERSION-windows-x64.zip",
+            "dist/SHA256SUMS-windows-x64"
+          )
+          foreach ($file in $files) {
+            if (-not (Test-Path $file)) { throw "缺少发布产物：$file" }
+          }
+          gh release upload $env:TAG @files --clobber
+          gh release view $env:TAG --json url,assets --jq '.url, (.assets[].name)'

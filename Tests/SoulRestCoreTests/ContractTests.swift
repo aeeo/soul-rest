@@ -39,4 +39,42 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(today["focusSeconds"] as? Int, 100)
         XCTAssertEqual(today["breaks"] as? Int, 2)
     }
+
+    func testNilOptionalFieldsAreEncodedAsNullWithKeysPresent() throws {
+        let state = StateFile(
+            heartbeatMs: 0,
+            phase: .focus,
+            signals: Signals(
+                mouseAgeMs: nil,
+                keyboardAgeMs: nil,
+                video: .none,
+                videoApp: nil,
+                videoBasis: .none
+            )
+        )
+        let report = StatusReport(state: state, nowMs: nowMs())
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(report)) as? [String: Any]
+        )
+        XCTAssertTrue(object.keys.contains("heartbeatAgeMs"), "status 缺少 heartbeatAgeMs")
+        XCTAssertTrue(object["heartbeatAgeMs"] is NSNull, "未运行时 heartbeatAgeMs 应为 null")
+        let signals = try XCTUnwrap(object["signals"] as? [String: Any])
+        for key in ["mouseAgeMs", "keyboardAgeMs", "videoApp"] {
+            XCTAssertTrue(signals.keys.contains(key), "signals 缺少字段 \(key)")
+            XCTAssertTrue(signals[key] is NSNull, "signals.\(key) 应为 null")
+        }
+        XCTAssertEqual(signals["video"] as? String, "none")
+        XCTAssertEqual(signals["videoBasis"] as? String, "none")
+
+        let probe = Observation(video: .none, videoBasis: .none)
+        let probeObject = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(probe)) as? [String: Any]
+        )
+        for key in ["inputAgeMs", "mouseAgeMs", "keyboardAgeMs", "videoApp"] {
+            XCTAssertTrue(probeObject.keys.contains(key), "probe 缺少字段 \(key)")
+            XCTAssertTrue(probeObject[key] is NSNull, "probe.\(key) 应为 null")
+        }
+        XCTAssertEqual(probeObject["video"] as? String, "none")
+        XCTAssertEqual(probeObject["videoBasis"] as? String, "none")
+    }
 }

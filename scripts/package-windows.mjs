@@ -332,7 +332,7 @@ soul-rest.exe        托盘应用：正常启动只在系统托盘出现一片�
 soul-rest-cli.exe    命令行：status / config / control / probe / --version；加 --json 给脚本读。
 soul-rest-mcp.exe    MCP（stdio）适配程序：由 MCP 客户端按需启动，默认调用同目录的
                      soul-rest-cli.exe（可用环境变量 SOUL_APP_CLI 覆盖）。
-LICENSE              MIT 许可证全文。
+LICENSE              AGPL-3.0-only 许可证全文。
 README.txt           本文件。
 
 使用
@@ -388,9 +388,10 @@ README.txt           本文件。
 
 构建与许可
 ----------
+源码与问题反馈：https://github.com/aeeo/soul-rest
 从源码构建（Windows x64，需 Rust 1.92+ / MSVC Build Tools / WebView2 Runtime / Node 24）：
   node scripts/package-windows.mjs
-许可：MIT。Copyright © 2026 aeeo。
+许可：AGPL-3.0-only。Copyright © 2026 aeeo。
 `;
 fs.writeFileSync(path.join(stage, "README.txt"), readme, "utf8");
 

@@ -688,6 +688,12 @@ fn show_panel_window(handle: &AppHandle, rect: Option<Rect>) {
     let Some(state) = handle.try_state::<AppState>() else {
         return;
     };
+    // 与 macOS 一致：休息阶段由浮层或紧凑休息卡接管，托盘不再打开面板。
+    // 否则 overlay=false 时下一次 reconcile 会再弹出休息卡，和面板重叠。
+    let resting = lock(&state.runtime).report().phase == Phase::Rest;
+    if resting {
+        return;
+    }
     let mode = {
         let mut ui = lock(&state.ui);
         if ui.panel_visible {

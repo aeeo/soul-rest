@@ -296,7 +296,7 @@ fn parse_bool(flag: &str, value: &str) -> Result<bool, String> {
 
 fn control_allowed(phase: Phase, action: &str) -> bool {
     match action {
-        ACTION_START_BREAK => true,
+        ACTION_START_BREAK => phase != Phase::Rest,
         ACTION_FINISH_BREAK | ACTION_SKIP_BREAK => phase == Phase::Rest,
         ACTION_SNOOZE => phase == Phase::Due,
         ACTION_PAUSE => matches!(phase, Phase::Focus | Phase::Idle),

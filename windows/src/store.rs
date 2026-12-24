@@ -162,8 +162,13 @@ fn parse_state(text: &str) -> Result<StateFile, ParseFailure> {
     let value: Value = serde_json::from_str(text)
         .map_err(|error| ParseFailure::Corrupt(error.to_string()))?;
     let version = value.get("version").and_then(Value::as_u64).unwrap_or(0);
-    if version != u64::from(STATE_VERSION) {
+    if version > u64::from(STATE_VERSION) {
         return Err(ParseFailure::Version(version));
+    }
+    if version != u64::from(STATE_VERSION) {
+        return Err(ParseFailure::Corrupt(format!(
+            "版本 {version} 缺失或不是 {STATE_VERSION}"
+        )));
     }
     serde_json::from_value(value).map_err(|error| ParseFailure::Corrupt(error.to_string()))
 }

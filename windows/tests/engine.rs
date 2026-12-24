@@ -146,6 +146,29 @@ fn break_lifecycle_and_skip_accounting() {
 }
 
 #[test]
+fn start_break_while_resting_is_rejected_not_reported_applied() {
+    let mut engine = engine(settings(15, 1, 3), 0);
+    engine.start_break(0).unwrap();
+    let remaining = engine.remaining_ms;
+    assert!(engine.start_break(1_000).is_err());
+    assert_eq!(engine.phase, Phase::Rest);
+    assert_eq!(engine.remaining_ms, remaining);
+
+    let results = engine.process_pending(
+        &[PendingCommand {
+            id: "rest".into(),
+            action: ACTION_START_BREAK.into(),
+            issued_at_ms: 1_000,
+        }],
+        1_000,
+    );
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].status, CONTROL_STATUS_REJECTED);
+    assert_eq!(results[0].message, "当前已在休息中");
+    assert_eq!(engine.phase, Phase::Rest);
+}
+
+#[test]
 fn pause_resume_preserves_remaining_and_skip_sleep_gap() {
     let mut engine = engine(settings(2, 1, 3), 0);
     for second in 1..=5 {

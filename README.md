@@ -2,7 +2,7 @@
 
 长时间盯着屏幕，眼睛和肩颈最先察觉。灵魂小憩在菜单栏（macOS）或系统托盘（Windows）里安静计时，到点提醒你起身；不打断你正在做的事，也不会把你锁在休息页里。
 
-**macOS 14+** · **Windows 10 1903+ / Windows 11（x64，需 WebView2 Runtime）** · [MIT](LICENSE) · 0.1.0 预览
+**macOS 14+** · **Windows 10 1903+ / Windows 11（x64，需 WebView2 Runtime）** · [AGPL-3.0-only](LICENSE) · 0.1.0 预览
 
 ## 为什么这样做
 
@@ -53,7 +53,7 @@ build/SoulRest.app/Contents/MacOS/soul-rest-cli probe --json
 .\soul-rest-cli.exe probe --json
 ```
 
-`commands.build` 会生成 `dist/SoulRest-<版本>-windows-x64.zip` 与 `dist/SHA256SUMS-windows-x64`；包内还有 `README.txt` 与 `LICENSE`。发布包不包含 Node、Python 或完整浏览器引擎，只依赖系统 WebView2 Runtime。
+`node scripts/package-windows.mjs` 会生成 `dist/SoulRest-<版本>-windows-x64.zip` 与 `dist/SHA256SUMS-windows-x64`；包内还有 `README.txt` 与 `LICENSE`。发布包不包含 Node、Python 或完整浏览器引擎，只依赖系统 WebView2 Runtime。
 
 ## 计时与检测口径
 
@@ -72,6 +72,7 @@ build/SoulRest.app/Contents/MacOS/soul-rest-cli probe --json
 - 离开满 `restMinutes` 且“离开达到休息时长自动算一次休息”开启时，回来记为完成一次休息，并从新一轮开始；否则继续原来那一轮。
 - 应用与系统之间的时间差超过 5 秒（例如电脑睡眠）不计时；心跳超过 15 秒没有更新，CLI 就认为应用没有在运行。
 - 到点后可以“稍后 5 分钟”或开始休息。休息完成或提前“完成休息”计入今日休息次数，跳过不计入。
+- 休息阶段再次 `start-break` 会被拒绝（CLI 退出码 6）；休息中托盘 / 菜单栏不打开面板，由浮层或紧凑休息卡接管。
 - 提醒间隔和休息时长修改后，当前这一轮继续用旧周期，下一轮使用新值；离开判定和开关类设置立即生效。
 - 重新打开应用会开始新的一轮专注，今日统计保留。应用没有长期历史。
 
@@ -102,7 +103,7 @@ soul-rest-cli --version
 - `config` 不需要应用运行，会写同一份 `state.json`；登录时启动只能由应用设置页改。
 - `control` 需要 GUI 正在运行且有新鲜心跳。指令写入 `pending`，GUI 在下一次 tick 拿到状态文件锁后处理，并在同一次状态写入里把 `applied` / `rejected` / `expired` 结果写进 `controlResults`；CLI 只按结果返回 0 或 6。等待超过 2.5 秒返回 5 并撤回自己的 `pending`；GUI 不执行超过 2 秒的请求，重开应用后的第一个 tick 会作废上一进程遗留的 `pending`。
 - `status` 在应用未运行时仍返回完整报告，`running` 为 `false`、`displayState` 为 `stopped`；不会伪造运行状态。
-- `status` / `config` / 错误报告带 `version: 1`；`probe` 返回一次平台观察（`inputAgeMs` 等字段，不带 `version`），字段只增不改。stdout 只有 JSON/协议，诊断写到 stderr。
+- `status` / `config` / 错误报告带 `version: 1`；`probe` 返回一次平台观察（`inputAgeMs` 等字段，不带 `version`），字段只增不改；所有字段始终存在，可选字段为 nil 时写 `null`。stdout 只有 JSON/协议，诊断写到 stderr。
 - `probe` 只读一次当前平台检测结果，不写状态、不依赖 GUI。
 - 范围：`workMinutes` 15–120，`restMinutes` 1–30，`idleMinutes` 1–15。
 
@@ -162,7 +163,7 @@ JSON 的形状：
 
 适配程序默认找同目录的 `soul-rest-cli`；开发构建可以用环境变量 `SOUL_APP_CLI` 覆盖。仓库内 `mcp/dev-bridge.mjs` 只是开发期转发入口，不进入发布包。
 
-当前按仓库主分支约定，`project.json` 暂不登记 `entrypoints.mcpServer`，所以它不会自动出现在 soul-space 工作台的 MCP 工具列表；开发期用 `node mcp/dev-bridge.mjs --list` 检查，客户端按上面的配置直接指向原生入口。这样根 contracts job 在干净 Ubuntu 上不会因为原生 helper 未构建而失败；等仓库工作台支持自动构建原生 helper 后再登记。
+客户端按上面的配置直接指向原生入口；开发期用 `node mcp/dev-bridge.mjs --list` 检查（需先构建原生 helper）。
 
 ## 数据与隐私
 
@@ -177,7 +178,7 @@ JSON 的形状：
 - `state.json`：设置、当前阶段与剩余时间、周期长度、心跳、最近检测到的键鼠空闲时长、媒体类型与来源应用标识、今日专注秒数和休息次数、待处理的 CLI 控制命令。
 - `state.lock`：短暂的跨进程写入锁。
 - `gui.lock`：GUI 单实例锁；CLI/MCP 不占它。
-- 损坏的 `state.json` 会先改名为 `state.corrupt-<时间>.json` 保留，再从默认值继续；版本比当前应用新的状态文件不会被覆盖。
+- 损坏的 `state.json` 会先改名为 `state.corrupt-<时间>.json` 保留，再从默认值继续；`version` 缺失或为 `0` 也按损坏文件回退默认，只有 `version` 比当前应用新的状态文件才会被拒绝且不覆盖。
 
 不保存按键内容、鼠标轨迹、视频标题或网址；不联网、不上传数据、不收集遥测。应用不请求管理员权限；Windows 不注册服务、不写计划任务，macOS 不安装 LaunchAgent。登录时启动只在用户打开设置开关时由系统机制登记。
 
@@ -194,7 +195,7 @@ swift test
 open build/SoulRest.app
 ```
 
-构建脚本先做 Swift release 构建，再把 MCP 适配程序编入 App。签名统一走 `node ../tools/mac-sign.mjs "$APP" --nested`；找不到本机签名身份时会退回 ad-hoc 并打印警告。正式分发还需要开发者证书与公证，当前 0.1.0 预览未提供。
+构建脚本先做 Swift release 构建，再把 MCP 适配程序编入 App。签名统一走 `node tools/mac-sign.mjs "$APP" --nested`；找不到本机签名身份时会退回 ad-hoc 并打印警告。正式分发还需要开发者证书与公证，当前 0.1.0 预览未提供。
 
 可选自检（会启动菜单栏、打开面板、输出一行 JSON 后退出；需要图形会话）：
 
@@ -219,13 +220,13 @@ node scripts/package-windows.mjs
 ## 自动验收
 
 ```bash
-npm run accept -- soul-rest
+node accept.mjs
 ```
 
 `accept.mjs` 是自包含的协议 v1 验收脚本，写 `build/acceptance.json`。它检查实际上游产物：
 
 - 平台安装包/便携目录可执行文件真实存在且是 Mach-O / PE；
-- CLI `--version`、JSON 契约、默认值、配置写入、非法参数与非法设置退出码、未运行控制错误、当前阶段不允许控制返回 6、无 GUI 时超时返回 5 并撤回 pending、模拟 GUI 对端回写 applied / rejected 后的 0 / 6、`probe`；
+- CLI `--version`、JSON 契约（含可选字段写 `null`）、默认值、配置写入、非法参数与非法设置退出码、未运行控制错误、当前阶段不允许控制返回 6（含休息中再次 `start-break`）、无 GUI 时超时返回 5 并撤回 pending、模拟 GUI 对端回写 applied / rejected 后的 0 / 6、`version` 缺失或为 0 按损坏文件保留并回退默认、`probe`；
 - 原生 MCP 的 `initialize` → `tools/list` → `tools/call`，包含 `soulrest_status`、`soulrest_config_set` 写入后经 CLI 读取以及 unrunning 控制拒绝；
 - Windows：zip 内容、CRC、SHA256SUMS 与暂存文件一致；
 - Windows：三个 exe 的 PE 导入表不依赖 VCRUNTIME140 / MSVCP / CONCRT / VCCORLIB 等 VC++ 运行库；
@@ -248,7 +249,6 @@ soul-rest/
   Resources/                     macOS Info.plist、AppIcon.png（1024px 源）与 AppIcon.svg；.icns 构建时生成
   scripts/                      两端构建/打包脚本
   accept.mjs                    自包含验收
-  project.json                  项目契约
   完整界面草稿 v1.html          已确认方向的可点击原型
 ```
 
@@ -256,9 +256,9 @@ soul-rest/
 
 ## 已知边界
 
-- 这是 **0.1.0 原型**：没有发布页、安装器、代码签名分发版、公证或自动更新；Windows 只有 x64 未签名便携 zip。
-- Windows 本机已通过 `cargo test`（8 engine + 3 store + MCP helper）、打包、`accept.mjs`（CLI / MCP / zip / PE 静态 CRT / control 结果路径）和 `app:mcp` 检查；GUI 面板、设置和休息浮层此前在 WebView2 调试版本中核对过。真实 Windows GUI 上还用临时状态目录复核了 CLI pause/resume 的 applied、阶段不允许的 rejected、超过 2 秒的 expired 与重启作废遗留 pending。登录时启动、提示音与“自然等到到点”的提醒卡还需在发布包中人工复验。
-- macOS 端已在 GitHub Actions 的 macos-15-intel runner 上通过 `swift test`（12 项，0 失败）与 `swift build`，并完成 .app 组装与图标生成；当前在共享 `tools/mac-sign.mjs` 的 `--nested` 签名阶段失败（先签主程序时 codesign 会按整包封存，而 CLI/MCP 尚未签），因此应用包未签名、验收未在 Mac 上运行；本机无 Swift / Xcode，arm64 与菜单栏、全屏空间和多屏等真机图形会话交互仍需在 Mac 上确认。
+- 这是 **0.1.0 原型**：发布后在 GitHub Releases 提供未签名预览包；没有安装器、代码签名分发版、公证或自动更新；Windows 只有 x64 未签名便携 zip。
+- Windows 本机此前已通过 `cargo test`（8 engine + 3 store + MCP helper）、打包、`accept.mjs`（CLI / MCP / zip / PE 静态 CRT / control 结果路径）检查；GUI 面板、设置和休息浮层此前在 WebView2 调试版本中核对过。真实 Windows GUI 上还用临时状态目录复核了 CLI pause/resume 的 applied、阶段不允许的 rejected、超过 2 秒的 expired 与重启作废遗留 pending。Windows 端 Rust 核心测试（9 engine + 4 store + 1 contract）已在本机通过；Windows GUI 修复未实机验证；登录时启动、提示音与“自然等到到点”的提醒卡还需在发布包中人工复验。
+- macOS 端的构建与验收需在 macOS 机器或独立仓库的 GitHub Actions 中运行；菜单栏、全屏空间和多屏等真机图形会话交互仍需人工确认。
 - 视频检测按上文的保守口径实现，漏报/误报都可能在；界面显示“未播放/无法检测”不表示一定没有播放。
 - macOS 全屏浮层按每块屏幕创建覆盖窗；Windows 当前只创建一扇全屏窗，多显示器覆盖未实现。
 - 应用图标目前是临时苔藓叶子版；正式绒绒工坊布标图标与发布物料尚未按品牌流程完成。
@@ -267,4 +267,4 @@ soul-rest/
 
 ## 许可
 
-本项目以 [MIT](LICENSE) 发布。Copyright © 2026 aeeo。
+本项目以 [AGPL-3.0-only](LICENSE) 发布。Copyright © 2026 aeeo。

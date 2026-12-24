@@ -211,7 +211,7 @@ private func configSet(_ store: StateStore, _ args: [String], _ jsonMode: Bool) 
 private func controlAllowed(_ phase: Phase, _ action: String) -> Bool {
     switch action {
     case ServiceInfo.actionStartBreak:
-        return true
+        return phase != .rest
     case ServiceInfo.actionFinishBreak, ServiceInfo.actionSkipBreak:
         return phase == .rest
     case ServiceInfo.actionSnooze:

@@ -178,6 +178,16 @@ fn cli_path() -> Result<PathBuf, String> {
 }
 
 /// 调一次 CLI 并返回它的 JSON。业务失败以字符串错误返回，不伪装成成功结果。
+/// CLI 的错误报告形状是 `{ "error": { "message": ... } }`，优先读它。
+fn cli_error_message(stdout: &str) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_str(stdout).ok()?;
+    value
+        .get("error")
+        .and_then(|error| error.get("message"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_string)
+}
+
 fn call_cli(args: &[String]) -> Result<String, String> {
     let path = cli_path()?;
     if !path.exists() {
@@ -195,14 +205,7 @@ fn call_cli(args: &[String]) -> Result<String, String> {
     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-        let json_message = serde_json::from_str::<serde_json::Value>(&stdout)
-            .ok()
-            .and_then(|value| {
-                value
-                    .get("message")
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::to_string)
-            });
+        let json_message = cli_error_message(&stdout);
         return Err(if let Some(message) = json_message {
             message
         } else if !stderr.is_empty() {
@@ -279,4 +282,21 @@ fn main() {
         }
     });
     std::process::exit(code);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cli_error_message;
+
+    #[test]
+    fn reads_cli_error_message_from_nested_error_object() {
+        let stdout = r#"{"version":1,"error":{"code":"action-not-allowed","message":"当前已在休息中"}}"#;
+        assert_eq!(
+            cli_error_message(stdout).as_deref(),
+            Some("当前已在休息中")
+        );
+        // 顶层 message 不是错误报告契约的一部分。
+        assert_eq!(cli_error_message(r#"{"message":"wrong level"}"#), None);
+        assert_eq!(cli_error_message("not json"), None);
+    }
 }

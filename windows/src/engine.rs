@@ -234,7 +234,7 @@ impl Engine {
 
     pub fn start_break(&mut self, now_ms: i64) -> Result<(), String> {
         if self.phase == Phase::Rest {
-            return Ok(());
+            return Err("当前已在休息中".to_string());
         }
         self.enter_rest(now_ms);
         self.last_tick_ms = Some(now_ms);

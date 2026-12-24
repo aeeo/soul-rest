@@ -50,7 +50,7 @@ desktop.ini
 # 其余客户端的 MCP 配置由 .agents/skills/bootstrap 在本机生成，含本机路径，
 # 提交会互相覆盖，因此上面忽略 .vscode/ 与 .cursor/。
 
-# 本机签名材料（npm run sign:setup 默认写在 ~/.config/soul-signing）
+# 本机签名材料（node tools/sign-setup.mjs 默认写在 ~/.config/soul-signing）
 # 这里防的是 --keychain 手滑指进仓库；私钥与口令文件都不该进版本库。
 *.keychain-db
 *.keychain

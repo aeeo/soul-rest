@@ -153,6 +153,30 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(engine.phase, .focus)
     }
 
+    func testStartBreakWhileRestingIsRejectedNotReportedApplied() throws {
+        var engine = makeEngine(settings(work: 15, rest: 1, idle: 3), now: 0)
+        try engine.startBreak(nowMs: 0)
+        let remaining = engine.remainingMs
+        XCTAssertThrowsError(try engine.startBreak(nowMs: 1_000))
+        XCTAssertEqual(engine.phase, .rest)
+        XCTAssertEqual(engine.remainingMs, remaining)
+
+        let results = engine.processPending(
+            [
+                PendingCommand(
+                    id: "rest",
+                    action: ServiceInfo.actionStartBreak,
+                    issuedAtMs: 1_000
+                ),
+            ],
+            nowMs: 1_000
+        )
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].status, ServiceInfo.controlStatusRejected)
+        XCTAssertEqual(results[0].message, "当前已在休息中")
+        XCTAssertEqual(engine.phase, .rest)
+    }
+
     func testPauseResumePreservesRemainingAndSkipsSleepGap() throws {
         var engine = makeEngine(settings(work: 2, rest: 1, idle: 3), now: 0)
         for second in 1...5 {

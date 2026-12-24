@@ -244,6 +244,16 @@ public struct Signals: Codable, Equatable, Sendable {
         videoApp = try container.decodeIfPresent(String.self, forKey: .videoApp)
         videoBasis = try container.decodeIfPresent(VideoBasis.self, forKey: .videoBasis) ?? .none
     }
+
+    /// JSON 契约要求所有字段都在：nil 写 null，不能像 Swift 默认那样省略。
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(mouseAgeMs, forKey: .mouseAgeMs)
+        try container.encode(keyboardAgeMs, forKey: .keyboardAgeMs)
+        try container.encode(video, forKey: .video)
+        try container.encode(videoApp, forKey: .videoApp)
+        try container.encode(videoBasis, forKey: .videoBasis)
+    }
 }
 
 public struct Observation: Codable, Sendable {
@@ -268,6 +278,21 @@ public struct Observation: Codable, Sendable {
         self.video = video
         self.videoApp = videoApp
         self.videoBasis = videoBasis
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case inputAgeMs, mouseAgeMs, keyboardAgeMs, video, videoApp, videoBasis
+    }
+
+    /// probe 是原始观察对象，同样保证 nil 字段也带 key 并写 null。
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(inputAgeMs, forKey: .inputAgeMs)
+        try container.encode(mouseAgeMs, forKey: .mouseAgeMs)
+        try container.encode(keyboardAgeMs, forKey: .keyboardAgeMs)
+        try container.encode(video, forKey: .video)
+        try container.encode(videoApp, forKey: .videoApp)
+        try container.encode(videoBasis, forKey: .videoBasis)
     }
 }
 
@@ -512,6 +537,30 @@ public struct StatusReport: Codable, Sendable {
         settings = state.settings
         signals = state.signals
         today = state.today
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case version, app, platform, appVersion, running, heartbeatAgeMs, phase
+        case displayState, remainingMs, cycleMs, snoozed, settings, signals, today
+    }
+
+    /// heartbeatAgeMs 在未运行时为 nil，也必须写成 null 而不是省略。
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(app, forKey: .app)
+        try container.encode(platform, forKey: .platform)
+        try container.encode(appVersion, forKey: .appVersion)
+        try container.encode(running, forKey: .running)
+        try container.encode(heartbeatAgeMs, forKey: .heartbeatAgeMs)
+        try container.encode(phase, forKey: .phase)
+        try container.encode(displayState, forKey: .displayState)
+        try container.encode(remainingMs, forKey: .remainingMs)
+        try container.encode(cycleMs, forKey: .cycleMs)
+        try container.encode(snoozed, forKey: .snoozed)
+        try container.encode(settings, forKey: .settings)
+        try container.encode(signals, forKey: .signals)
+        try container.encode(today, forKey: .today)
     }
 }
 

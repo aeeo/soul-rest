@@ -85,3 +85,26 @@ fn future_version_is_not_overwritten() {
         .contains("\"version\":2"));
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn missing_or_zero_version_is_preserved_as_corrupt_and_defaults_used() {
+    for (name, contents) in [
+        ("missing-version", r#"{"settings":{"workMinutes":60}}"#),
+        ("zero-version", r#"{"version":0,"settings":{"workMinutes":60}}"#),
+    ] {
+        let dir = temp_dir(name);
+        let store = StateStore::open_at(dir.clone()).unwrap();
+        fs::write(store.state_path(), contents).unwrap();
+        let state = store.read().unwrap();
+        assert_eq!(state.settings, Settings::default());
+        let backups: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().to_string())
+            .filter(|name| name.starts_with("state.corrupt-"))
+            .collect();
+        assert_eq!(backups.len(), 1, "{name} 应保留为损坏文件");
+        assert!(!store.state_path().exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

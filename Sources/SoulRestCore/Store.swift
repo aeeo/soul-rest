@@ -99,10 +99,15 @@ public struct StateStore: Sendable {
               let dictionary = object as? [String: Any] else {
             return try backupCorrupt(reason: "不是合法 JSON 对象")
         }
-        let version = (dictionary["version"] as? NSNumber)?.uint32Value ?? 0
-        guard version == ServiceInfo.stateVersion else {
+        let version = (dictionary["version"] as? NSNumber)?.int64Value ?? 0
+        if version > Int64(ServiceInfo.stateVersion) {
             throw SoulRestError.message(
                 "状态文件 \(stateURL.path) 版本 \(version)，本版本只认识 \(ServiceInfo.stateVersion)；未覆盖"
+            )
+        }
+        guard version == Int64(ServiceInfo.stateVersion) else {
+            return try backupCorrupt(
+                reason: "版本 \(version) 缺失或不是 \(ServiceInfo.stateVersion)"
             )
         }
         do {

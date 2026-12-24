@@ -2,7 +2,7 @@
 name = "soul-app-mcp-helper"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
+license = "AGPL-3.0-only"
 rust-version = "1.92"
 description = "灵魂小憩的 MCP 适配程序：把 MCP 调用转成一次 soul-rest-cli 调用"
 publish = false

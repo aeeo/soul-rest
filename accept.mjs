@@ -323,6 +323,20 @@ check("cli-json-contract", async () => {
   expect(status.settings.restMinutes === 5, "默认 restMinutes 不是 5");
   expect(status.settings.idleMinutes === 3, "默认 idleMinutes 不是 3");
   expect(status.today && status.today.breaks === 0, "默认 today.breaks 不是 0");
+  for (const key of [
+    "version", "app", "platform", "appVersion", "running", "heartbeatAgeMs",
+    "phase", "displayState", "remainingMs", "cycleMs", "snoozed", "settings",
+    "signals", "today",
+  ]) {
+    expect(Object.hasOwn(status, key), `status 缺少字段 ${key}`);
+  }
+  expect(status.heartbeatAgeMs === null, "未运行时 heartbeatAgeMs 应为 null");
+  for (const key of ["mouseAgeMs", "keyboardAgeMs", "video", "videoApp", "videoBasis"]) {
+    expect(Object.hasOwn(status.signals, key), `status.signals 缺少字段 ${key}`);
+  }
+  expect(status.signals.mouseAgeMs === null, "signals.mouseAgeMs 应为 null");
+  expect(status.signals.keyboardAgeMs === null, "signals.keyboardAgeMs 应为 null");
+  expect(status.signals.videoApp === null, "signals.videoApp 应为 null");
 
   const config = jsonReport(runCli(["config", "get", "--json"], home), "config get --json");
   expect(config.version === 1, "config.version 不是 1");
@@ -396,6 +410,40 @@ check("cli-control-rejected", async () => {
   const state = readStateFile(statePath);
   expect(state.pending.length === 0, "被拒绝的 control 不应留下 pending");
   return "当前阶段不允许的动作返回 6 / action-not-allowed，不留下 pending";
+});
+
+check("cli-control-rest-start-break-rejected", async () => {
+  const home = tempDirectory("control-rest-start-break");
+  const statePath = await freshControlState(home, "rest");
+  const control = runCli(["control", "--action", "start-break", "--json"], home);
+  expect(
+    jsonError(control, 6, "休息中再次 start-break") === "action-not-allowed",
+    "休息中 start-break 的错误码不是 action-not-allowed"
+  );
+  const state = readStateFile(statePath);
+  expect(state.phase === "rest", "休息中再次 start-break 不应改变 phase");
+  expect(state.pending.length === 0, "被拒绝的 start-break 不应留下 pending");
+  return "休息中 start-break 返回 6 / action-not-allowed";
+});
+
+check("cli-corrupt-version-fallback", async () => {
+  for (const [name, text] of [
+    ["missing-version", '{"settings":{"workMinutes":60}}'],
+    ["zero-version", '{"version":0,"settings":{"workMinutes":60}}'],
+  ]) {
+    const home = tempDirectory(`corrupt-${name}`);
+    fs.writeFileSync(path.join(home, "state.json"), `${text}\n`, "utf8");
+    const status = jsonReport(
+      runCli(["status", "--json"], home),
+      `${name} 状态文件应回退默认`
+    );
+    expect(status.settings.workMinutes === 45, `${name} 应回退默认 workMinutes=45`);
+    const backups = fs
+      .readdirSync(home)
+      .filter((entry) => entry.startsWith("state.corrupt-"));
+    expect(backups.length === 1, `${name} 应保留一份损坏文件备份`);
+  }
+  return "version 缺失或为 0 按损坏文件保留并回退默认值";
 });
 
 check("cli-control-timeout", async () => {

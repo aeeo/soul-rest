@@ -202,7 +202,7 @@ public struct Engine: Sendable {
 
     public mutating func startBreak(nowMs: Int64) throws {
         if phase == .rest {
-            return
+            throw SoulRestError.message("当前已在休息中")
         }
         enterRest(nowMs: nowMs)
         lastTickMs = nowMs

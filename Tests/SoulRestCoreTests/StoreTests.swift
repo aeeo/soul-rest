@@ -64,4 +64,25 @@ final class StoreTests: XCTestCase {
         let afterRead = try Data(contentsOf: store.stateURL)
         XCTAssertEqual(afterRead, contents)
     }
+
+    func testMissingOrZeroVersionIsPreservedAsCorruptAndDefaultsUsed() throws {
+        for (name, contents) in [
+            ("missing-version", #"{"settings":{"workMinutes":60}}"#),
+            ("zero-version", #"{"version":0,"settings":{"workMinutes":60}}"#),
+        ] {
+            let directory = try tempDirectory(name)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let store = try StateStore(directory: directory)
+            try Data(contents.utf8).write(to: store.stateURL)
+            let state = try store.read()
+            XCTAssertEqual(state.settings, Settings(), "\(name) 应回退默认值")
+            let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            XCTAssertEqual(
+                names.filter { $0.hasPrefix("state.corrupt-") }.count,
+                1,
+                "\(name) 应保留为损坏文件"
+            )
+            XCTAssertFalse(FileManager.default.fileExists(atPath: store.stateURL.path))
+        }
+    }
 }

@@ -56,6 +56,9 @@ cp "$BIN_DIR/$CLI" "$APP/Contents/MacOS/$CLI"
 cp "mcp/target/release/$MCP" "$APP/Contents/MacOS/$MCP"
 chmod +x "$APP/Contents/MacOS/$MCP"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+if [ -f LICENSE ]; then
+  cp LICENSE "$APP/Contents/Resources/LICENSE"
+fi
 
 # 只在构建时生成 .icns：.icns 是二进制，仓库守卫不允许入库；Resources/AppIcon.png（1024px）才是源。
 ICONSET="build/AppIcon.iconset"
@@ -71,9 +74,9 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
 plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$APP/Contents/Info.plist"
 
-SIGNER="../tools/mac-sign.mjs"
+SIGNER="tools/mac-sign.mjs"
 if [ ! -f "$SIGNER" ]; then
-  echo "error: 找不到 $SIGNER；macOS 构建要在 soul-space 仓库内（签名统一走 tools/mac-sign.mjs）" >&2
+  echo "error: 找不到 $SIGNER" >&2
   exit 1
 fi
 node "$SIGNER" "$APP" --nested
