@@ -23,17 +23,29 @@ if [ -z "$VERSION" ]; then
   exit 1
 fi
 
-SWIFT_ARGS="-c $CONFIG"
-if [ "${UNIVERSAL:-0}" = "1" ]; then
-  SWIFT_ARGS="$SWIFT_ARGS --arch arm64 --arch x86_64"
-fi
+SWIFT_ARGS=(-c "$CONFIG")
 if [ -n "${SWIFT_FLAGS:-}" ]; then
-  SWIFT_ARGS="$SWIFT_ARGS $SWIFT_FLAGS"
+  # shellcheck disable=SC2206
+  EXTRA_FLAGS=($SWIFT_FLAGS)
+  SWIFT_ARGS+=("${EXTRA_FLAGS[@]}")
 fi
 
-echo "==> swift build $SWIFT_ARGS"
-swift build $SWIFT_ARGS
-BIN_DIR="$(swift build $SWIFT_ARGS --show-bin-path)"
+if [ "${UNIVERSAL:-0}" = "1" ]; then
+  echo "==> swift build ${SWIFT_ARGS[*]}（arm64 + x86_64 分架构构建）"
+  swift build "${SWIFT_ARGS[@]}" --arch arm64 --scratch-path .build/arm64
+  swift build "${SWIFT_ARGS[@]}" --arch x86_64 --scratch-path .build/x86_64
+  ARM_BIN_DIR="$(swift build "${SWIFT_ARGS[@]}" --arch arm64 --scratch-path .build/arm64 --show-bin-path)"
+  X86_BIN_DIR="$(swift build "${SWIFT_ARGS[@]}" --arch x86_64 --scratch-path .build/x86_64 --show-bin-path)"
+  BIN_DIR="build/universal"
+  mkdir -p "$BIN_DIR"
+  for bin in "$EXE" "$CLI"; do
+    lipo -create "$ARM_BIN_DIR/$bin" "$X86_BIN_DIR/$bin" -output "$BIN_DIR/$bin"
+  done
+else
+  echo "==> swift build ${SWIFT_ARGS[*]}"
+  swift build "${SWIFT_ARGS[@]}"
+  BIN_DIR="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)"
+fi
 
 echo "==> cargo build --release --locked（MCP 适配程序）"
 if [ "${UNIVERSAL:-0}" = "1" ]; then
