@@ -254,6 +254,9 @@ if (
 }
 
 const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "soul-rest-package-"));
+// fail() 直接退出时不会执行 finally，退出前也要同步清理本轮校验目录。
+const cleanupValidation = () => fs.rmSync(tmpHome, { recursive: true, force: true });
+process.once("exit", cleanupValidation);
 try {
   const env = { ...process.env, SOUL_REST_HOME: tmpHome };
   const statusRun = spawnSync(cli, ["status", "--json"], {
@@ -296,7 +299,8 @@ try {
     fail(`probe --json 输出不是 JSON：${error.message}`);
   }
 } finally {
-  fs.rmSync(tmpHome, { recursive: true, force: true });
+  process.off("exit", cleanupValidation);
+  cleanupValidation();
 }
 
 const mcp = path.join(stage, "soul-rest-mcp.exe");
